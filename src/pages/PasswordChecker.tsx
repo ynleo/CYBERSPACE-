@@ -1,13 +1,13 @@
 /**
  * PasswordChecker — Analyzes password strength with visual feedback.
  *
- * Strength rules:
- *   Weak:   < 8 characters
- *   Medium: 8+ chars but missing symbols or numbers
- *   Strong: 12+ chars with uppercase + numbers + symbols
+ * Strength rules (updated):
+ *   Weak:   < 8 chars OR no numbers OR no symbols
+ *   Medium: 8+ chars with letters+numbers, but missing symbols OR uppercase
+ *   Strong: 12+ chars with uppercase + lowercase + numbers + symbols
  */
 import { useState } from "react";
-import { KeyRound, Eye, EyeOff, ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
+import { KeyRound, Eye, EyeOff, ShieldCheck, ShieldAlert, ShieldX, Lightbulb } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -16,15 +16,16 @@ type Strength = "none" | "weak" | "medium" | "strong";
 
 interface AnalysisResult {
   strength: Strength;
-  score: number;        // 0-100 for the bar
-  reasons: string[];    // Why it got this rating
-  tips: string[];       // How to improve
+  score: number;
+  explanation: string;
+  suggestions: string[];
+  details: string[];
 }
 
 /* ---------- Analysis logic ---------- */
 function analyzePassword(password: string): AnalysisResult {
   if (password.length === 0) {
-    return { strength: "none", score: 0, reasons: [], tips: [] };
+    return { strength: "none", score: 0, explanation: "", suggestions: [], details: [] };
   }
 
   const hasUppercase = /[A-Z]/.test(password);
@@ -33,69 +34,88 @@ function analyzePassword(password: string): AnalysisResult {
   const hasSymbols = /[^A-Za-z0-9]/.test(password);
   const length = password.length;
 
-  const reasons: string[] = [];
-  const tips: string[] = [];
+  const details: string[] = [];
+  const suggestions: string[] = [];
   let score = 0;
 
-  // --- Length scoring ---
+  // Length scoring
   if (length < 8) {
-    reasons.push(`Only ${length} characters — minimum 8 recommended`);
-    tips.push("Use at least 8 characters");
-    score += length * 5; // max 35
+    details.push(`Only ${length} characters — minimum 8 recommended`);
+    suggestions.push("Increase length to at least 8 characters");
+    score += length * 5;
   } else if (length < 12) {
-    reasons.push(`${length} characters — good, but 12+ is ideal`);
-    tips.push("Extend to 12+ characters for maximum strength");
-    score += 40 + (length - 8) * 5; // 40-60
+    details.push(`${length} characters — good, but 12+ is ideal`);
+    suggestions.push("Extend to 12+ characters for maximum strength");
+    score += 40 + (length - 8) * 5;
   } else {
-    reasons.push(`${length} characters — excellent length`);
+    details.push(`${length} characters — excellent length`);
     score += 60;
   }
 
-  // --- Character variety scoring ---
+  // Character variety
   if (hasUppercase) {
-    reasons.push("Contains uppercase letters ✓");
+    details.push("Contains uppercase letters ✓");
     score += 10;
   } else {
-    tips.push("Add uppercase letters (A-Z)");
+    details.push("Missing uppercase letters");
+    suggestions.push("Add uppercase letters (A-Z)");
   }
 
   if (hasLowercase) {
     score += 5;
   } else {
-    tips.push("Add lowercase letters (a-z)");
+    suggestions.push("Add lowercase letters (a-z)");
   }
 
   if (hasNumbers) {
-    reasons.push("Contains numbers ✓");
+    details.push("Contains numbers ✓");
     score += 10;
   } else {
-    reasons.push("Missing numbers");
-    tips.push("Add numbers (0-9)");
+    details.push("Missing numbers");
+    suggestions.push("Add numbers (0-9)");
   }
 
   if (hasSymbols) {
-    reasons.push("Contains special symbols ✓");
+    details.push("Contains special symbols ✓");
     score += 15;
   } else {
-    reasons.push("Missing special symbols");
-    tips.push("Add symbols (!@#$%^&*)");
+    details.push("Missing special symbols");
+    suggestions.push("Add symbols like @, #, !, $, %, &");
   }
 
-  // Clamp score
   score = Math.min(100, Math.max(0, score));
 
-  // --- Determine strength level ---
+  // Determine strength
   let strength: Strength;
 
-  if (length < 8) {
+  if (length < 8 || !hasNumbers || !hasSymbols) {
     strength = "weak";
-  } else if (length >= 12 && hasUppercase && hasNumbers && hasSymbols) {
+  } else if (length >= 12 && hasUppercase && hasLowercase && hasNumbers && hasSymbols) {
     strength = "strong";
   } else {
     strength = "medium";
   }
 
-  return { strength, score, reasons, tips };
+  // Build natural-language explanation
+  let explanation: string;
+  if (strength === "weak") {
+    const reasons: string[] = [];
+    if (length < 8) reasons.push("it is too short");
+    if (!hasNumbers) reasons.push("it does not contain numbers");
+    if (!hasSymbols) reasons.push("it does not contain special characters");
+    if (!hasUppercase) reasons.push("it lacks uppercase letters");
+    explanation = `Your password is weak because ${reasons.join(" and ")}.`;
+  } else if (strength === "medium") {
+    const missing: string[] = [];
+    if (!hasSymbols) missing.push("special symbols");
+    if (!hasUppercase) missing.push("uppercase letters");
+    if (length < 12) missing.push("sufficient length (12+ characters)");
+    explanation = `Your password is medium because it has ${length >= 8 ? "enough length" : ""}${hasNumbers ? " and numbers" : ""}, but it lacks ${missing.join(" and ")}.`;
+  } else {
+    explanation = "Your password is strong because it has sufficient length and includes uppercase letters, lowercase letters, numbers, and special characters.";
+  }
+
+  return { strength, score, explanation, suggestions, details };
 }
 
 /* ---------- Style helpers ---------- */
@@ -169,7 +189,6 @@ const PasswordChecker = () => {
               maxLength={128}
               className="pr-10 font-mono bg-muted border-border"
             />
-            {/* Toggle visibility */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
@@ -185,10 +204,10 @@ const PasswordChecker = () => {
           </Button>
         </div>
 
-        {/* Strength bar */}
+        {/* Results */}
         {result && result.strength !== "none" && config && (
-          <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-            {/* Bar */}
+          <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+            {/* Strength bar */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className={`text-sm font-semibold flex items-center gap-1.5 ${config.color}`}>
@@ -205,15 +224,24 @@ const PasswordChecker = () => {
               </div>
             </div>
 
-            {/* Analysis details */}
+            {/* Explanation */}
+            <div className={`rounded-lg border p-4 ${
+              result.strength === "weak" ? "bg-cyber-red/10 border-cyber-red/30" :
+              result.strength === "medium" ? "bg-cyber-amber/10 border-cyber-amber/30" :
+              "bg-cyber-green/10 border-cyber-green/30"
+            }`}>
+              <p className="text-sm text-foreground">{result.explanation}</p>
+            </div>
+
+            {/* Details & Suggestions grid */}
             <div className="grid gap-3 sm:grid-cols-2">
-              {/* Reasons */}
+              {/* Analysis details */}
               <div className="rounded-md border border-border bg-muted/50 p-3 space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Analysis
                 </h3>
                 <ul className="space-y-1">
-                  {result.reasons.map((r, i) => (
+                  {result.details.map((r, i) => (
                     <li key={i} className="text-sm text-foreground flex items-start gap-2">
                       <span className="text-primary mt-0.5">›</span>
                       {r}
@@ -222,14 +250,15 @@ const PasswordChecker = () => {
                 </ul>
               </div>
 
-              {/* Tips */}
-              {result.tips.length > 0 && (
+              {/* Suggestions */}
+              {result.suggestions.length > 0 && (
                 <div className="rounded-md border border-border bg-muted/50 p-3 space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Tips to Improve
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Lightbulb className="h-3.5 w-3.5" />
+                    Suggestions
                   </h3>
                   <ul className="space-y-1">
-                    {result.tips.map((t, i) => (
+                    {result.suggestions.map((t, i) => (
                       <li key={i} className="text-sm text-foreground flex items-start gap-2">
                         <span className="text-cyber-amber mt-0.5">→</span>
                         {t}
