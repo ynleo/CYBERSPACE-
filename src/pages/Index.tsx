@@ -1,16 +1,83 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+/**
+ * Dashboard — Main overview page.
+ * Currently a placeholder; tools will be added in later phases.
+ */
+import { Shield, KeyRound, ShieldAlert, Lock, ScanSearch } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+/* Quick-access cards for each tool */
+const tools = [
+  {
+    title: "Password Checker",
+    description: "Test the strength of your passwords",
+    icon: KeyRound,
+    route: "/password-checker",
+  },
+  {
+    title: "Phishing Detector",
+    description: "Analyze suspicious links & emails",
+    icon: ShieldAlert,
+    route: "/phishing-detector",
+  },
+  {
+    title: "Encryption Tool",
+    description: "Encrypt and decrypt your data",
+    icon: Lock,
+    route: "/encryption-tool",
+  },
+  {
+    title: "Security Check",
+    description: "Scan your system for vulnerabilities",
+    icon: ScanSearch,
+    route: "/security-check",
+  },
+];
+
+const Index = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="space-y-8">
+      {/* Page header */}
+      <div className="space-y-2">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+          <Shield className="h-7 w-7 text-primary" />
+          Dashboard
+        </h1>
+        <p className="text-muted-foreground">
+          Welcome to CyberGuard. Select a tool to get started.
+        </p>
+      </div>
+
+      {/* Tool cards grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {tools.map((tool) => (
+          <button
+            key={tool.title}
+            onClick={() => navigate(tool.route)}
+            className="group relative rounded-lg border border-border bg-card p-5 text-left transition-all hover:border-primary/40 hover:cyber-glow focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            {/* Icon */}
+            <tool.icon className="h-8 w-8 text-primary mb-3 transition-transform group-hover:scale-110" />
+
+            {/* Text */}
+            <h3 className="font-semibold text-foreground mb-1">{tool.title}</h3>
+            <p className="text-sm text-muted-foreground">{tool.description}</p>
+
+            {/* Decorative corner accent */}
+            <span className="absolute top-0 right-0 h-8 w-8 border-t-2 border-r-2 border-primary/20 rounded-tr-lg transition-colors group-hover:border-primary/60" />
+          </button>
+        ))}
+      </div>
+
+      {/* Empty main content placeholder */}
+      <div className="rounded-lg border border-dashed border-border bg-card/50 p-12 text-center">
+        <p className="text-muted-foreground text-sm font-mono">
+          // Main content area — tools will render here in future phases
+        </p>
+      </div>
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
