@@ -53,6 +53,14 @@ const cyberTips = [
 
 const Index = () => {
   const navigate = useNavigate();
+  const [tipIndex, setTipIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTipIndex((prev) => (prev + 1) % cyberTips.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="space-y-8">
