@@ -2,7 +2,7 @@
  * AppSidebar — Main navigation sidebar for the cybersecurity dashboard.
  * Contains links to all 5 tools/sections.
  */
-import { LayoutDashboard, KeyRound, ShieldAlert, Lock, ScanSearch, Shield } from "lucide-react";
+import { LayoutDashboard, KeyRound, ShieldAlert, Lock, ScanSearch, Shield, Bot } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import {
@@ -26,6 +26,7 @@ const navItems = [
   { title: "Phishing Detector", url: "/phishing-detector", icon: ShieldAlert },
   { title: "Encryption Tool", url: "/encryption-tool", icon: Lock },
   { title: "Security Check", url: "/security-check", icon: ScanSearch },
+  { title: "AI Assistant", url: "/ai-assistant", icon: Bot },
 ];
 
 export function AppSidebar() {

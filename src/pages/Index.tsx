@@ -2,7 +2,8 @@
  * Dashboard — Main overview page.
  * Currently a placeholder; tools will be added in later phases.
  */
-import { Shield, KeyRound, ShieldAlert, Lock, ScanSearch } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Shield, KeyRound, ShieldAlert, Lock, ScanSearch, Bot, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 /* Quick-access cards for each tool */
@@ -31,10 +32,35 @@ const tools = [
     icon: ScanSearch,
     route: "/security-check",
   },
+  {
+    title: "AI Assistant",
+    description: "Chat with your cybersecurity analyst",
+    icon: Bot,
+    route: "/ai-assistant",
+  },
+];
+
+const cyberTips = [
+  "Never reuse passwords across accounts — one breach exposes everything.",
+  "Avoid clicking unknown links in emails or messages.",
+  "Enable two-factor authentication on all critical accounts.",
+  "Always check for HTTPS before entering sensitive data.",
+  "Keep your software and operating system updated.",
+  "Use a password manager to generate and store strong passwords.",
+  "Be cautious of emails with urgent language or too-good-to-be-true offers.",
+  "Regularly back up important data to an offline location.",
 ];
 
 const Index = () => {
   const navigate = useNavigate();
+  const [tipIndex, setTipIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTipIndex((prev) => (prev + 1) % cyberTips.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -70,11 +96,15 @@ const Index = () => {
         ))}
       </div>
 
-      {/* Empty main content placeholder */}
-      <div className="rounded-lg border border-dashed border-border bg-card/50 p-12 text-center">
-        <p className="text-muted-foreground text-sm font-mono">
-          // Main content area — tools will render here in future phases
-        </p>
+      {/* Rotating cybersecurity tips */}
+      <div className="rounded-lg border border-border bg-card p-6">
+        <div className="flex items-start gap-3">
+          <Lightbulb className="h-5 w-5 text-cyber-amber shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">Security Tip</p>
+            <p className="text-foreground transition-opacity duration-500">{cyberTips[tipIndex]}</p>
+          </div>
+        </div>
       </div>
     </div>
   );
