@@ -32,6 +32,23 @@ const tools = [
     icon: ScanSearch,
     route: "/security-check",
   },
+  {
+    title: "AI Assistant",
+    description: "Chat with your cybersecurity analyst",
+    icon: Bot,
+    route: "/ai-assistant",
+  },
+];
+
+const cyberTips = [
+  "Never reuse passwords across accounts — one breach exposes everything.",
+  "Avoid clicking unknown links in emails or messages.",
+  "Enable two-factor authentication on all critical accounts.",
+  "Always check for HTTPS before entering sensitive data.",
+  "Keep your software and operating system updated.",
+  "Use a password manager to generate and store strong passwords.",
+  "Be cautious of emails with urgent language or too-good-to-be-true offers.",
+  "Regularly back up important data to an offline location.",
 ];
 
 const Index = () => {
