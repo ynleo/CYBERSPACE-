@@ -2,7 +2,8 @@
  * Dashboard — Main overview page.
  * Currently a placeholder; tools will be added in later phases.
  */
-import { Shield, KeyRound, ShieldAlert, Lock, ScanSearch } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Shield, KeyRound, ShieldAlert, Lock, ScanSearch, Bot, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 /* Quick-access cards for each tool */
