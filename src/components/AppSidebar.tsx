@@ -26,6 +26,7 @@ const navItems = [
   { title: "Phishing Detector", url: "/phishing-detector", icon: ShieldAlert },
   { title: "Encryption Tool", url: "/encryption-tool", icon: Lock },
   { title: "Security Check", url: "/security-check", icon: ScanSearch },
+  { title: "AI Assistant", url: "/ai-assistant", icon: Bot },
 ];
 
 export function AppSidebar() {

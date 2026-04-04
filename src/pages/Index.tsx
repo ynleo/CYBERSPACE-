@@ -96,11 +96,15 @@ const Index = () => {
         ))}
       </div>
 
-      {/* Empty main content placeholder */}
-      <div className="rounded-lg border border-dashed border-border bg-card/50 p-12 text-center">
-        <p className="text-muted-foreground text-sm font-mono">
-          // Main content area — tools will render here in future phases
-        </p>
+      {/* Rotating cybersecurity tips */}
+      <div className="rounded-lg border border-border bg-card p-6">
+        <div className="flex items-start gap-3">
+          <Lightbulb className="h-5 w-5 text-cyber-amber shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">Security Tip</p>
+            <p className="text-foreground transition-opacity duration-500">{cyberTips[tipIndex]}</p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -27,6 +27,7 @@ const App = () => (
             <Route path="/phishing-detector" element={<PhishingDetector />} />
             <Route path="/encryption-tool" element={<EncryptionTool />} />
             <Route path="/security-check" element={<SecurityCheck />} />
+            <Route path="/ai-assistant" element={<AiAssistant />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </DashboardLayout>
