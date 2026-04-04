@@ -9,6 +9,7 @@ import PasswordChecker from "./pages/PasswordChecker";
 import PhishingDetector from "./pages/PhishingDetector";
 import EncryptionTool from "./pages/EncryptionTool";
 import SecurityCheck from "./pages/SecurityCheck";
+import AiAssistant from "./pages/AiAssistant";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
