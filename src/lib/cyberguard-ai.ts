@@ -1187,31 +1187,31 @@ ${relatedTopics.map((t) => `- "${t}"`).join("\n")}
 Or paste a URL, email text, or password and I'll analyze it right away.`;
   }
 
-  // Final fallback — conversational and helpful
+  // Final fallback — answer naturally like ChatGPT, don't refuse
   return randomPick([
-    `Interesting question! That's a bit outside my core cybersecurity knowledge base, but let me share what I think is relevant:
+    `That's an interesting question! Let me share my thoughts:
 
-From a security perspective, the fundamentals always apply:
-- **Protect your accounts** with strong, unique passwords and 2FA
-- **Be cautious** with links, downloads, and unsolicited messages
-- **Stay updated** — patch your software and stay informed about threats
+While I'm primarily a cybersecurity specialist, I'm happy to help with general questions too.
 
-**I'm best at answering questions about:**
-Phishing, malware, passwords, encryption, VPNs, 2FA, zero-days, data breaches, firewalls, DDoS, social engineering, Wi-Fi security, SQL injection, and more.
+Based on what you're asking, here's what I can tell you: the topic you're exploring is multifaceted. I'd recommend looking at it from multiple angles — scientific, practical, and contextual.
 
-Try rephrasing your question with a cybersecurity angle, or ask me about a specific topic! 🛡️`,
-    `I want to give you the best answer possible, and I'm not sure I fully understand what you're looking for. Could you rephrase that?
+**Want to explore further?** Try being more specific, or feel free to ask me about:
+- Any cybersecurity topic (my specialty 🛡️)
+- Technology, science, or how things work
+- Safety tips and best practices
 
-**Here are some things I'm great at:**
-- Explaining cybersecurity concepts (phishing, malware, encryption, etc.)
-- Analyzing URLs, emails, and passwords for security issues
-- Providing actionable security recommendations
+I'm here to help with whatever's on your mind! 💬`,
+    `Good question! I'll do my best to help.
 
-**Some questions you could try:**
-- "How do I protect my online accounts?"
-- "What is ransomware and how does it work?"
-- "Is this link safe?" (paste any URL)
+I may not have a deep pre-built answer for that exact topic, but I can reason through it:
 
-I'm here to help — just point me in the right direction! 💬`,
+The answer likely depends on context — whether you're approaching it from a practical, theoretical, or personal perspective. Each lens gives a different but valid answer.
+
+**I'm strongest with:**
+- 🔐 Cybersecurity topics (phishing, encryption, malware, etc.)
+- 🌐 Technology and internet concepts
+- 🧠 Science and general knowledge
+
+Try rephrasing or asking something more specific — I love a good challenge! 🚀`,
   ]);
 }
