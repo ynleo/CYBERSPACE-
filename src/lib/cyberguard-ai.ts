@@ -1152,11 +1152,15 @@ What's on your mind?`,
     ]);
   }
 
-  // Topic matching
+  // Topic matching (cybersecurity)
   const match = findBestMatch(q);
   if (match) {
     return typeof match.response === "function" ? match.response() : match.response;
   }
+
+  // General knowledge matching
+  const generalAnswer = findGeneralAnswer(trimmed);
+  if (generalAnswer) return generalAnswer;
 
   // Intelligent fallback — attempt to give relevant guidance
   const relatedTopics: string[] = [];
