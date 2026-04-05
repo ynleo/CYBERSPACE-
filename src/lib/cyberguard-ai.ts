@@ -1,45 +1,42 @@
 /**
- * CyberGuard AI — Advanced rule-based cybersecurity response engine.
- * Handles ANY cybersecurity question using keyword detection,
- * pattern analysis, and smart fallback logic.
- *
- * No real ML/API — uses keyword matching + heuristics to simulate intelligence.
+ * CyberGuard AI — ChatGPT-level rule-based cybersecurity intelligence engine.
+ * 
+ * Features:
+ * - Smart intent detection & fuzzy keyword matching
+ * - Adaptive response length (simple → concise, complex → detailed)
+ * - Natural, conversational tone with personality
+ * - Auto-detection of URLs, passwords, scam text
+ * - 25+ cybersecurity topics with deep knowledge
+ * - Contextual follow-up suggestions
+ * - Intelligent fallback with related topic matching
  */
 
-/* ── Helper: detect what kind of input the user pasted ── */
+/* ── Helpers ── */
+
 function detectInputType(input: string): "url" | "email-text" | "password-candidate" | "question" {
   const trimmed = input.trim();
+  if (/^https?:\/\//i.test(trimmed) || /^(www\.)?[\w-]+\.\w{2,}/i.test(trimmed)) return "url";
 
-  // URL detection
-  if (/^https?:\/\//i.test(trimmed) || /^(www\.)?[\w-]+\.\w{2,}/i.test(trimmed)) {
-    return "url";
-  }
-
-  // Email / scam message detection (long text with typical scam markers)
   const scamMarkers = ["dear", "congratulations", "won", "click here", "verify your", "act now", "urgent", "suspended", "prize", "lottery", "inheritance", "wire transfer", "account has been"];
-  const lowerTrimmed = trimmed.toLowerCase();
-  if (trimmed.length > 60 && scamMarkers.some((m) => lowerTrimmed.includes(m))) {
-    return "email-text";
-  }
+  const lower = trimmed.toLowerCase();
+  if (trimmed.length > 60 && scamMarkers.some((m) => lower.includes(m))) return "email-text";
 
-  // Password candidate (short, no spaces, looks like a password)
-  if (trimmed.length >= 4 && trimmed.length <= 64 && !/\s/.test(trimmed) && /[a-zA-Z]/.test(trimmed) && !/^(what|how|why|is|can|do|are|will|should|where|when|who|tell|explain)/i.test(trimmed)) {
-    // Only treat as password if it doesn't look like a normal word/question
-    const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(trimmed);
-    const hasNumber = /\d/.test(trimmed);
-    if ((hasSpecial || hasNumber) && trimmed.length >= 6) {
-      return "password-candidate";
-    }
+  if (trimmed.length >= 6 && trimmed.length <= 64 && !/\s/.test(trimmed) && /[a-zA-Z]/.test(trimmed) &&
+    !/^(what|how|why|is|can|do|are|will|should|where|when|who|tell|explain|define|describe)/i.test(trimmed)) {
+    if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(trimmed) || /\d/.test(trimmed)) return "password-candidate";
   }
-
   return "question";
 }
 
-/* ── URL analyzer ── */
+function randomPick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* ── URL Analyzer ── */
 function analyzeUrl(url: string): string {
   const lower = url.toLowerCase();
   const isHttps = lower.startsWith("https://");
-  const suspiciousKeywords = ["login", "verify", "bank", "account", "password", "free-money", "prize", "update", "secure-login", "signin", "confirm", "wallet", "paypal", "billing"];
+  const suspiciousKeywords = ["login", "verify", "bank", "account", "password", "free-money", "prize", "update", "secure-login", "signin", "confirm", "wallet", "paypal", "billing", "alert", "suspend"];
   const foundKeywords = suspiciousKeywords.filter((k) => lower.includes(k));
   const shortDomains = ["bit.ly", "tinyurl", "t.co", "goo.gl", "rb.gy", "ow.ly", "is.gd"];
   const isSuspiciousDomain = shortDomains.some((d) => lower.includes(d)) || /^https?:\/\/[a-z0-9]{1,5}\.[a-z]{2,3}\/?$/i.test(lower);
@@ -51,79 +48,102 @@ function analyzeUrl(url: string): string {
   score = Math.max(0, score);
 
   const riskLevel = score >= 80 ? "🟢 Low Risk" : score >= 50 ? "🟡 Medium Risk" : "🔴 High Risk";
-  const verdict = score >= 80 ? "This URL appears relatively safe." : score >= 50 ? "This URL shows some warning signs. Proceed with caution." : "This URL has multiple red flags. **Do not enter personal information.**";
+  const verdict = score >= 80
+    ? "This URL looks clean. Standard security indicators are present."
+    : score >= 50
+    ? "I'm seeing some yellow flags here — proceed carefully."
+    : "Multiple red flags detected. I'd strongly advise against visiting this site.";
 
   return `🔍 **URL Security Analysis**
 
 **URL:** \`${url}\`
-**Safety Score:** ${score}/100
-**Risk Level:** ${riskLevel}
+**Safety Score:** ${score}/100 | **Risk Level:** ${riskLevel}
 
 ---
 
-**🔐 HTTPS Check:** ${isHttps ? "✅ Secure connection (HTTPS)" : "❌ Insecure connection (HTTP) — data is transmitted unencrypted"}
+${isHttps ? "✅ **HTTPS** — Connection is encrypted" : "❌ **No HTTPS** — Data travels unencrypted, which means anyone on your network could intercept it"}
 
-**🚨 Suspicious Keywords:** ${foundKeywords.length > 0 ? foundKeywords.map((k) => `\`${k}\``).join(", ") + " — these terms are commonly used in phishing URLs" : "✅ None detected"}
+${foundKeywords.length > 0
+    ? `⚠️ **Suspicious keywords found:** ${foundKeywords.map((k) => `\`${k}\``).join(", ")}\nThese terms frequently appear in phishing URLs designed to trick you into entering credentials.`
+    : "✅ **No suspicious keywords** detected in the URL structure"}
 
-**🌐 Domain Analysis:** ${isSuspiciousDomain ? "⚠️ Shortened or suspicious domain pattern detected" : "✅ Domain structure appears normal"}
+${isSuspiciousDomain
+    ? "⚠️ **Domain looks suspicious** — It appears to be shortened or randomly generated, which is common in malicious links."
+    : "✅ **Domain structure** looks normal"}
 
 ---
 
-**⚠️ Verdict:** ${verdict}
+**Verdict:** ${verdict}
 
-**🛡 Recommendation:**
-${score < 80 ? "- Do not enter personal information on this site\n- Verify the URL through official channels\n- Use our **Website Security Checker** for a detailed report" : "- Always verify the URL matches the official website\n- Look for the padlock icon in your browser\n- When in doubt, navigate to sites directly rather than clicking links"}
-
-**💡 Example:** Attackers often create URLs like \`secure-banklogin.com\` that look legitimate but redirect to phishing pages designed to steal your credentials.`;
+**What I'd recommend:**
+${score < 50
+    ? "- **Don't enter any personal info** on this site\n- Verify the URL through the organization's official website\n- If someone sent you this link, confirm with them directly through a different channel"
+    : score < 80
+    ? "- Double-check that this is the real domain (not a lookalike)\n- Look for the padlock icon in your browser before entering any data\n- When in doubt, navigate to the site directly instead of clicking links"
+    : "- Looks reasonable, but always verify the URL matches what you expect\n- Keep an eye out for subtle misspellings in the domain\n- You can use our **Website Security Checker** for a deeper analysis"}`;
 }
 
-/* ── Email/scam text analyzer ── */
+/* ── Email/Scam Analyzer ── */
 function analyzeEmailText(text: string): string {
   const lower = text.toLowerCase();
   const indicators: string[] = [];
 
-  if (/urgent|act now|immediately|within 24 hours/i.test(lower)) indicators.push("⚠️ **Urgency language** — pressuring you to act fast");
-  if (/congratulations|you('ve)? won|winner|prize|lottery/i.test(lower)) indicators.push("⚠️ **Prize/lottery claim** — classic advance-fee scam tactic");
-  if (/click here|click below|click the link/i.test(lower)) indicators.push("⚠️ **Suspicious call-to-action** — directing you to click unknown links");
-  if (/verify your|confirm your|update your/i.test(lower)) indicators.push("⚠️ **Credential harvesting** — attempting to get you to enter personal data");
-  if (/dear (customer|user|member|sir|madam)/i.test(lower)) indicators.push("⚠️ **Generic greeting** — legitimate services use your actual name");
-  if (/suspended|locked|disabled|unusual activity/i.test(lower)) indicators.push("⚠️ **Account threat** — creating fear to manipulate you");
-  if (/wire transfer|western union|bitcoin|gift card/i.test(lower)) indicators.push("⚠️ **Untraceable payment request** — hallmark of financial scams");
-  if (/inheritance|prince|beneficiary|fund transfer/i.test(lower)) indicators.push("⚠️ **Advance-fee fraud** — classic Nigerian prince / inheritance scam");
+  if (/urgent|act now|immediately|within 24 hours|limited time/i.test(lower))
+    indicators.push("🚨 **Urgency pressure** — They're trying to rush you into acting without thinking");
+  if (/congratulations|you('ve)? won|winner|prize|lottery/i.test(lower))
+    indicators.push("🎰 **Prize/lottery claim** — Classic bait. If you didn't enter a contest, you didn't win one");
+  if (/click here|click below|click the link/i.test(lower))
+    indicators.push("🔗 **Suspicious CTA** — Legitimate services rarely say 'click here' — they use proper links");
+  if (/verify your|confirm your|update your/i.test(lower))
+    indicators.push("🎣 **Credential harvesting** — They want your login info or personal data");
+  if (/dear (customer|user|member|sir|madam)/i.test(lower))
+    indicators.push("👤 **Generic greeting** — Real companies use your name. 'Dear Customer' is a red flag");
+  if (/suspended|locked|disabled|unusual activity/i.test(lower))
+    indicators.push("😨 **Fear tactic** — Creating panic about your account to override your judgment");
+  if (/wire transfer|western union|bitcoin|gift card|cryptocurrency/i.test(lower))
+    indicators.push("💰 **Untraceable payment** — Legitimate businesses don't ask for gift cards or crypto");
+  if (/inheritance|prince|beneficiary|fund transfer|million dollars/i.test(lower))
+    indicators.push("👑 **Advance-fee scam** — The classic 'Nigerian prince' pattern");
+  if (/attached (file|document)|open the attachment|download/i.test(lower))
+    indicators.push("📎 **Suspicious attachment** — Could contain malware. Don't open unexpected attachments");
 
   const riskLevel = indicators.length >= 4 ? "🔴 High Risk" : indicators.length >= 2 ? "🟡 Medium Risk" : indicators.length >= 1 ? "🟡 Low-Medium Risk" : "🟢 Low Risk";
 
-  return `🎣 **Phishing & Scam Analysis**
+  const analysis = indicators.length >= 3
+    ? "This has **multiple hallmarks of a scam**. I'm quite confident this is fraudulent. Do not engage with it."
+    : indicators.length >= 1
+    ? "There are some suspicious elements here. I'd be cautious — verify through official channels before doing anything."
+    : "I'm not seeing obvious red flags, but stay vigilant. Scammers are getting more sophisticated every day.";
 
-**Risk Level:** ${riskLevel}
-**Indicators Found:** ${indicators.length}
+  return `🎣 **Scam & Phishing Analysis**
+
+**Risk Level:** ${riskLevel} | **Red flags found:** ${indicators.length}
 
 ---
 
-${indicators.length > 0 ? indicators.join("\n") : "✅ No obvious scam indicators detected in this text."}
+${indicators.length > 0 ? indicators.join("\n\n") : "✅ No obvious scam indicators detected."}
 
 ---
 
-**🧠 Analysis:**
-${indicators.length >= 3 ? "This message displays **multiple classic scam patterns**. It is almost certainly fraudulent." : indicators.length >= 1 ? "This message shows some suspicious characteristics. Exercise caution and verify through official channels." : "This text doesn't show obvious scam markers, but always stay vigilant."}
+**My assessment:** ${analysis}
 
-**🛡 Recommendation:**
-- Do NOT click any links in the message
-- Do NOT reply with personal information
-- Verify the sender through official channels (call the company directly)
-- Report the message as phishing/spam in your email client
+**What to do:**
+- Don't click any links or download attachments
+- Don't reply with personal information
+- If it claims to be from a company, contact them directly through their official website
+- Report it as phishing in your email client
 
-**💡 Example:** A legitimate bank will never ask you to "verify your account" via email or threaten to "suspend" your access unless you click a link.`;
+> 💡 **Remember:** Legitimate organizations never ask for passwords, payment via gift cards, or threaten to close your account via email.`;
 }
 
-/* ── Password analyzer ── */
+/* ── Password Analyzer ── */
 function analyzePassword(password: string): string {
   const length = password.length;
   const hasUpper = /[A-Z]/.test(password);
   const hasLower = /[a-z]/.test(password);
   const hasNumber = /\d/.test(password);
   const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
-  const commonPasswords = ["password", "123456", "qwerty", "admin", "letmein", "welcome", "monkey", "dragon", "master", "abc123"];
+  const commonPasswords = ["password", "123456", "qwerty", "admin", "letmein", "welcome", "monkey", "dragon", "master", "abc123", "iloveyou", "sunshine", "princess"];
   const isCommon = commonPasswords.some((p) => password.toLowerCase().includes(p));
 
   let score = 0;
@@ -136,607 +156,798 @@ function analyzePassword(password: string): string {
   if (hasSpecial) score += 15;
   if (isCommon) score = Math.max(0, score - 50);
 
-  const riskLevel = score >= 70 ? "🟢 Low Risk — Strong password" : score >= 40 ? "🟡 Medium Risk — Could be stronger" : "🔴 High Risk — Weak password";
+  const verdict = score >= 70
+    ? "Solid password. This would hold up well against automated attacks."
+    : score >= 40
+    ? "It's okay, but an attacker with the right tools could crack this. Let's make it stronger."
+    : "This password is weak — a brute-force tool could crack it quickly. I'd change it right away.";
 
-  return `🔐 **Password Security Analysis**
+  return `🔐 **Password Strength Analysis**
 
-**Strength Score:** ${score}/100
-**Risk Level:** ${riskLevel}
+**Score:** ${score}/100 | ${score >= 70 ? "🟢 Strong" : score >= 40 ? "🟡 Moderate" : "🔴 Weak"}
 
----
+| Check | Status |
+|-------|--------|
+| Length (${length} chars) | ${length >= 12 ? "✅ Great" : length >= 8 ? "⚠️ Okay" : "❌ Too short"} |
+| Uppercase | ${hasUpper ? "✅" : "❌ Missing"} |
+| Lowercase | ${hasLower ? "✅" : "❌ Missing"} |
+| Numbers | ${hasNumber ? "✅" : "❌ Missing"} |
+| Special chars | ${hasSpecial ? "✅" : "❌ Missing"} |
+| Common password | ${isCommon ? "❌ Found in breach lists" : "✅ Not common"} |
 
-**Breakdown:**
-- Length (${length} chars): ${length >= 12 ? "✅ Good length" : length >= 8 ? "⚠️ Acceptable but could be longer" : "❌ Too short — use 12+ characters"}
-- Uppercase: ${hasUpper ? "✅" : "❌ Missing"}
-- Lowercase: ${hasLower ? "✅" : "❌ Missing"}
-- Numbers: ${hasNumber ? "✅" : "❌ Missing"}
-- Special characters: ${hasSpecial ? "✅" : "❌ Missing"}
-- Common password: ${isCommon ? "❌ Contains a commonly breached password" : "✅ Not a common password"}
+**Verdict:** ${verdict}
 
----
-
-**🧠 Analysis:**
-${score >= 70 ? "This password uses a good mix of character types and length. It would resist most automated attacks." : score >= 40 ? "This password has some strengths but is missing key elements. A determined attacker could crack it." : "This password is vulnerable to brute-force and dictionary attacks. It should be changed immediately."}
-
-**🛡 Recommendation:**
-- Use at least 12–16 characters
-- Mix uppercase, lowercase, numbers, and symbols
-- Avoid dictionary words and personal info
-- Use a **password manager** (Bitwarden, 1Password, KeePass)
-- Enable **2FA** on all important accounts
-
-**💡 Example:** The password \`cat123\` can be cracked in under 1 second, while \`Tr!8k$mP@92xL\` would take centuries with current computing power.`;
+**Quick tips to improve it:**
+- Aim for **12+ characters** — length is your best friend
+- Mix all four character types (upper, lower, numbers, symbols)
+- Try a **passphrase**: \`correct-horse-battery-staple\` is stronger than \`P@ssw0rd!\`
+- Use a **password manager** so you don't have to remember them all
+- Never reuse passwords across sites — one breach exposes everything`;
 }
 
-/* ── Topic-based response database ── */
+/* ── Topic Knowledge Base ── */
 interface TopicRule {
   keywords: string[];
-  response: string;
+  /** Alternate phrasings / questions that should match */
+  patterns?: RegExp[];
+  response: string | (() => string);
 }
 
 const topicRules: TopicRule[] = [
   {
+    keywords: ["phishing", "phish"],
+    patterns: [/fake (email|message|site|website)/, /scam (email|message)/],
+    response: () => `Phishing is essentially digital deception — attackers impersonate trusted entities (your bank, your boss, Netflix) to trick you into handing over credentials or clicking malicious links.
+
+**Why it works so well:**
+Phishing exploits *trust* and *urgency*, not technical vulnerabilities. Over 80% of security incidents start with phishing because humans are easier to hack than systems.
+
+**The main flavors:**
+- 📧 **Email phishing** — Mass campaigns impersonating brands
+- 🎯 **Spear phishing** — Targeted attacks using your personal info from social media
+- 🐋 **Whaling** — Going after executives with high-value access
+- 📱 **Smishing** — SMS-based ("Your package is delayed, click here")
+- 📞 **Vishing** — Voice calls pretending to be support
+
+**How to spot it:**
+Look for urgency ("Act now!"), generic greetings ("Dear Customer"), mismatched sender domains, and hover over links before clicking — the real URL often tells the story.
+
+**⚠️ Risk Level:** 🔴 High — Most common attack vector globally
+
+> 💡 **Pro tip:** When in doubt, go directly to the website by typing the URL yourself. Never click links in unexpected emails. You can also paste suspicious messages into our chat and I'll analyze them for you.`,
+  },
+  {
     keywords: ["brute force", "brute-force", "bruteforce"],
-    response: `🔓 **Threat Briefing: Brute Force Attacks**
+    patterns: [/guess.*(password|pin)/, /crack.*(password|account)/],
+    response: `A brute force attack is basically a digital lockpick — it systematically tries every possible password combination until it finds the right one.
 
-**🧠 Answer:**
-A brute force attack systematically tries every possible password combination until the correct one is found. Modern tools can attempt billions of combinations per second.
+**How fast are they?**
+Modern GPUs can try **billions** of combinations per second. A 6-character lowercase password? Cracked in under a second. A 12-character mixed password? Centuries.
 
-**🔍 Analysis:**
-Attackers use specialized hardware (GPUs) and software (Hashcat, John the Ripper) to accelerate these attacks. Short, simple passwords are cracked in seconds.
+| Password Type | Time to Crack |
+|--------------|---------------|
+| \`abc123\` | Instant |
+| \`MyDog2024\` | Hours |
+| \`Tr!8k$mP@92xL\` | Centuries |
 
-**⚠️ Risk Level:** 🔴 High Risk — One of the most common attack vectors
+**Tools attackers use:** Hashcat, John the Ripper, Hydra — all freely available.
 
-**🛡 Recommendation:**
-- Use passwords with 12+ characters
-- Enable account lockout after failed attempts
-- Implement CAPTCHA on login forms
-- Use 2FA as a second layer of defense
-- Rate-limit authentication endpoints
+**⚠️ Risk Level:** 🔴 High
 
-**💡 Example:** A 6-character lowercase password has ~308 million combinations and can be cracked in under 1 second. A 12-character mixed password has ~475 sextillion combinations, taking centuries to crack.`,
+**Your defense:**
+- 12+ character passwords (length beats complexity)
+- Account lockout after failed attempts
+- 2FA makes brute force virtually useless
+- Rate limiting on login endpoints
+- CAPTCHAs to block automated attempts`,
   },
   {
     keywords: ["social engineering", "social engineer"],
-    response: `🎭 **Threat Briefing: Social Engineering**
+    patterns: [/trick.*(people|person|user)/, /manipulat/],
+    response: `Social engineering is hacking *people*, not computers. Instead of finding a software vulnerability, attackers exploit human psychology — trust, helpfulness, fear, and curiosity.
 
-**🧠 Answer:**
-Social engineering manipulates people into revealing confidential information. Instead of hacking systems, attackers hack *humans* — exploiting trust, fear, and urgency.
-
-**🔍 Analysis:**
-Over 90% of successful cyberattacks begin with social engineering. Attackers research targets on social media and craft personalized attacks (spear phishing).
-
-**⚠️ Risk Level:** 🔴 High Risk — The most effective attack vector
+**Why it's the #1 threat:**
+Over 90% of successful cyberattacks involve social engineering. You can have the best firewall in the world, but if someone convinces an employee to hand over credentials, none of it matters.
 
 **Common techniques:**
-- **Pretexting** — Creating a fake scenario ("I'm from IT support")
-- **Baiting** — Leaving infected USB drives in public places
-- **Tailgating** — Following authorized personnel into restricted areas
-- **Quid pro quo** — Offering something in exchange for information
+- 🎭 **Pretexting** — "Hi, I'm from IT, I need your password to fix your account"
+- 🎁 **Baiting** — Leaving an infected USB labeled "Salary Info 2024" in the parking lot
+- 🚪 **Tailgating** — Following someone through a secure door
+- 🤝 **Quid pro quo** — "Free tech support" in exchange for remote access
 
-**🛡 Recommendation:**
-- Verify identities through official channels before sharing info
-- Never share passwords, even with "IT support"
-- Be suspicious of unsolicited requests for information
-- Report suspicious interactions to your security team
+**⚠️ Risk Level:** 🔴 High — The most effective attack vector
 
-**💡 Example:** An attacker calls pretending to be your bank, creates urgency ("your account is compromised!"), and asks you to "verify" your credentials — handing them directly to the attacker.`,
-  },
-  {
-    keywords: ["data breach", "data leak", "breach"],
-    response: `📂 **Threat Briefing: Data Breaches**
-
-**🧠 Answer:**
-A data breach occurs when unauthorized individuals gain access to sensitive data — personal information, passwords, financial records, or healthcare data.
-
-**🔍 Analysis:**
-Major breaches (Equifax, Yahoo, LinkedIn) have exposed billions of records. Stolen data is sold on the dark web and used for identity theft, credential stuffing, and targeted attacks.
-
-**⚠️ Risk Level:** 🔴 High Risk — Affects individuals and organizations globally
-
-**🛡 Recommendation:**
-- Check if your data has been breached at **haveibeenpwned.com**
-- Change passwords immediately if compromised
-- Use unique passwords for every account
-- Enable 2FA on all important services
-- Monitor your financial accounts for unauthorized activity
-- Consider a credit freeze if sensitive data was exposed
-
-**💡 Example:** The 2017 Equifax breach exposed personal data of 147 million people, including Social Security numbers — enabling widespread identity theft.`,
+**How to protect yourself:**
+- Verify identities through official channels (call back on a known number)
+- Never share passwords — real IT will never ask for them
+- Trust your gut — if something feels off, it probably is
+- When someone creates urgency, that's exactly when you should slow down`,
   },
   {
     keywords: ["ransomware", "ransom"],
-    response: `🔒 **Threat Briefing: Ransomware**
+    patterns: [/encrypt.*files.*money/, /lock.*computer.*pay/],
+    response: `Ransomware encrypts your files and holds them hostage until you pay — usually in cryptocurrency. Think of it as digital kidnapping for your data.
 
-**🧠 Answer:**
-Ransomware is malware that encrypts your files and demands payment (usually cryptocurrency) for the decryption key. It can paralyze individuals, businesses, and even hospitals.
+**How it typically unfolds:**
+1. You click a malicious link or attachment
+2. The malware silently spreads across your network
+3. It encrypts everything — documents, photos, databases
+4. A ransom note appears demanding payment (often $10K–$10M+)
 
-**🔍 Analysis:**
-Ransomware attacks increased 150% in recent years. Groups like LockBit, REvil, and Conti operate as Ransomware-as-a-Service (RaaS), enabling even unskilled attackers to launch devastating attacks.
+**The business model:**
+Ransomware-as-a-Service (RaaS) has made this accessible to anyone. Groups like LockBit and BlackCat operate like actual businesses, with customer support and affiliate programs.
 
-**⚠️ Risk Level:** 🔴 High Risk — Can cause complete data loss
+**⚠️ Risk Level:** 🔴 Critical
 
-**Attack chain:**
-1. Initial access (phishing email, vulnerable service)
-2. Lateral movement across the network
-3. Data exfiltration (double extortion)
-4. File encryption + ransom note
+**The hard truth about paying:**
+- **Don't pay.** Only 65% of those who pay actually get their data back
+- Payment funds more attacks
+- You become a known "payer" — expect to be targeted again
 
-**🛡 Recommendation:**
-- Maintain offline backups (3-2-1 backup rule)
-- Keep all software updated and patched
-- Use endpoint detection and response (EDR) solutions
-- Train employees to recognize phishing emails
-- **Never pay the ransom** — it funds criminal operations and doesn't guarantee recovery
+**Defense:**
+- Offline backups (3-2-1 rule: 3 copies, 2 media types, 1 offsite)
+- Keep everything patched and updated
+- Employee training — most ransomware starts with phishing
+- EDR (Endpoint Detection & Response) solutions
 
-**💡 Example:** The 2021 Colonial Pipeline attack shut down fuel delivery across the US East Coast, causing widespread fuel shortages and panic buying.`,
+> 💡 The 2021 Colonial Pipeline attack shut down fuel delivery across the US East Coast. The entry point? A single compromised VPN password.`,
   },
   {
-    keywords: ["malware", "virus", "trojan", "worm", "spyware"],
-    response: `🦠 **Threat Briefing: Malware**
+    keywords: ["malware", "virus", "trojan", "worm", "spyware", "keylogger"],
+    response: `Malware is the umbrella term for any software designed to cause harm. Think of it like this: all viruses are malware, but not all malware is a virus.
 
-**🧠 Answer:**
-Malware (malicious software) is any program designed to damage, disrupt, or gain unauthorized access to systems. It's the broad umbrella term for all malicious code.
-
-**🔍 Analysis:**
-Over 1 billion malware programs exist today, with 560,000+ new samples detected daily. Modern malware is polymorphic — it changes its code to evade detection.
-
-**⚠️ Risk Level:** 🔴 High Risk
-
-**Types of malware:**
-- 🐴 **Trojans** — Disguised as legitimate software
-- 🪱 **Worms** — Self-replicating across networks without user action
-- 👁️ **Spyware** — Silently monitors activity and steals data
-- 📋 **Keyloggers** — Records every keystroke
-- ⛏️ **Cryptominers** — Hijacks your hardware to mine cryptocurrency
+**The family tree:**
+- 🐴 **Trojans** — Looks legitimate, hides malicious code (most common type)
+- 🪱 **Worms** — Self-replicate across networks without user interaction
+- 👁️ **Spyware** — Silently watches everything you do
+- ⌨️ **Keyloggers** — Records every keystroke (passwords, messages, everything)
+- ⛏️ **Cryptominers** — Hijacks your CPU/GPU to mine cryptocurrency
 - 🔒 **Ransomware** — Encrypts files for ransom
 
-**🛡 Recommendation:**
-- Keep OS and software updated
-- Use reputable antivirus/EDR software
-- Don't download from untrusted sources
-- Scan email attachments before opening
-- Use application whitelisting in enterprise environments
+**Scale of the problem:**
+560,000+ new malware samples are detected *every single day*. Modern malware is polymorphic — it changes its own code to evade antivirus detection.
 
-**💡 Example:** The Emotet trojan spread through malicious Word documents, installing banking trojans and ransomware — causing over $2.5 billion in damages worldwide.`,
+**⚠️ Risk Level:** 🔴 High
+
+**Protection:**
+- Keep your OS and apps updated (patches fix the holes malware exploits)
+- Use reputable security software (Windows Defender is actually solid now)
+- Don't download from sketchy sources
+- Be cautious with email attachments — even from people you know
+- If your computer suddenly slows down or acts weird, run a full scan`,
   },
   {
     keywords: ["vpn", "virtual private network"],
-    response: `🌐 **Security Advisory: VPN (Virtual Private Network)**
+    response: `A VPN creates an encrypted tunnel between your device and a remote server. Your ISP, hackers on public Wi-Fi, and other snoopers can't see what you're doing.
 
-**🧠 Answer:**
-A VPN encrypts your internet traffic and routes it through a secure server, masking your IP address and protecting your data from eavesdroppers.
+**When you absolutely should use one:**
+- ☕ Public Wi-Fi (cafes, airports, hotels) — this is non-negotiable
+- 🏢 Remote work — accessing company resources
+- 🔒 Sensitive browsing — banking, healthcare
 
-**🔍 Analysis:**
-VPNs create an encrypted tunnel between your device and a remote server. This prevents ISPs, hackers on public Wi-Fi, and other third parties from intercepting your traffic.
+**What a VPN does NOT do:**
+- Make you anonymous (your VPN provider can still see your traffic)
+- Protect against phishing or malware
+- Make you invincible — it's one layer of defense, not a magic shield
 
-**⚠️ Risk Level:** 🟢 Low Risk (when using reputable providers)
+**Choosing a VPN:**
+- **Paid > Free** — Free VPNs often sell your data (you become the product)
+- Look for **no-log policies** that have been independently audited
+- WireGuard protocol is the modern standard
+- Enable the **kill switch** so traffic stops if the VPN disconnects
 
-**When to use:**
-- ☕ Public Wi-Fi networks (cafes, airports, hotels)
-- 🏢 Accessing sensitive work resources remotely
-- 🔒 Preventing ISP tracking and throttling
+**⚠️ Risk Level:** 🟢 Low (with a reputable provider)
 
-**Limitations:**
-- Does NOT make you fully anonymous
-- Won't protect against phishing or malware
-- Free VPNs often sell your data — avoid them
-- Can slow down your connection speed
-
-**🛡 Recommendation:**
-- Choose paid, reputable VPN providers with no-log policies
-- Enable the kill switch feature
-- Use WireGuard or OpenVPN protocols
-- Don't rely on VPN alone — combine with other security practices
-
-**💡 Example:** On public Wi-Fi without a VPN, an attacker using Wireshark can intercept your unencrypted traffic and capture login credentials in real time.`,
+> 💡 Without a VPN on public Wi-Fi, someone with Wireshark can capture your unencrypted traffic in real time — it takes about 30 seconds to set up.`,
   },
   {
-    keywords: ["2fa", "two factor", "two-factor", "mfa", "multi-factor", "authenticator"],
-    response: `🔑 **Security Advisory: Two-Factor Authentication (2FA)**
+    keywords: ["2fa", "two factor", "two-factor", "mfa", "multi-factor", "authenticator", "authentication factor"],
+    response: `2FA is the single most impactful thing you can do for your account security. It adds a second verification step, so even if your password gets stolen, your account stays safe.
 
-**🧠 Answer:**
-2FA adds a second verification step beyond your password. Even if an attacker steals your password, they can't access your account without the second factor.
+**How effective is it?**
+Google found that 2FA blocks **100% of automated bot attacks**, 96% of phishing attacks, and 76% of targeted attacks. That's massive.
 
-**🔍 Analysis:**
-2FA blocks over 99% of automated attacks. It's the single most impactful security measure you can enable on your accounts.
-
-**⚠️ Risk Level:** 🟢 Low Risk (when properly configured)
-
-**Methods (strongest → weakest):**
-1. 🔐 **Hardware keys** (YubiKey, Titan) — Phishing-resistant, gold standard
-2. 📱 **Authenticator apps** (Google Authenticator, Authy) — Time-based codes
-3. 📧 **Email codes** — Acceptable but vulnerable to email compromise
+**Methods ranked (strongest → weakest):**
+1. 🔐 **Hardware keys** (YubiKey) — Phishing-proof, gold standard
+2. 📱 **Authenticator apps** (Google Authenticator, Authy) — Time-based codes, very solid
+3. 📧 **Email codes** — Okay, but vulnerable if your email is compromised
 4. 📱 **SMS codes** — Better than nothing, but vulnerable to SIM-swap attacks
 
-**🛡 Recommendation:**
-- Enable 2FA on ALL critical accounts (email, banking, social media)
-- Prefer authenticator apps over SMS
-- Save backup codes in a secure location
-- Consider hardware keys for high-value accounts
+**Which accounts to protect first:**
+1. Email (it's the master key to everything else)
+2. Banking and financial
+3. Cloud storage
+4. Social media
+5. Work accounts
 
-**💡 Example:** In 2020, Twitter's internal tools were compromised because employees lacked proper 2FA, allowing attackers to hijack high-profile accounts including Elon Musk and Barack Obama.`,
+**⚠️ Risk Level:** 🟢 Low (when enabled)
+
+> 💡 Save your backup codes somewhere safe (printed, not in your email). If you lose your phone without backup codes, you could get locked out permanently.`,
   },
   {
     keywords: ["https", "http", "ssl", "tls", "certificate"],
-    response: `🔒 **Security Advisory: HTTPS & SSL/TLS**
+    patterns: [/padlock/, /secure connection/],
+    response: `HTTPS encrypts the connection between your browser and a website. That padlock icon? It means your data is encrypted in transit — passwords, credit cards, everything.
 
-**🧠 Answer:**
-HTTPS (HTTP Secure) encrypts data between your browser and a website using SSL/TLS protocols. It prevents eavesdroppers from reading your data in transit.
+**HTTP vs HTTPS — the critical difference:**
+- **HTTP:** Your data travels as plain text. Anyone on the network can read it.
+- **HTTPS:** Your data is encrypted with TLS. Even if intercepted, it's unreadable gibberish.
 
-**🔍 Analysis:**
-The padlock icon in your browser indicates an HTTPS connection. Without it, any data you send (passwords, credit cards) travels in plaintext and can be intercepted.
-
-**⚠️ Risk Level:** 🔴 High Risk (when browsing HTTP sites)
+**Important nuance:**
+HTTPS means the *connection* is secure — it does NOT mean the *website* is safe. A phishing site can absolutely have HTTPS and a padlock icon. It just means your stolen credentials are encrypted while being sent to the attacker 😅
 
 **What HTTPS protects:**
-- ✅ Data encryption in transit
-- ✅ Server identity verification
-- ✅ Data integrity (prevents tampering)
+✅ Data encryption in transit | ✅ Server identity verification | ✅ Data integrity
 
-**What HTTPS does NOT protect:**
-- ❌ The website itself being malicious
-- ❌ Malware on the server
-- ❌ Phishing content on the page
+**What it doesn't protect:**
+❌ Malicious content on the site | ❌ Malware downloads | ❌ Phishing pages
 
-**🛡 Recommendation:**
-- Never enter sensitive data on HTTP sites
-- Look for the padlock icon before entering credentials
-- Use browser extensions like HTTPS Everywhere
-- Be aware: phishing sites can also have HTTPS certificates
+**⚠️ Risk Level:** 🔴 High Risk when browsing HTTP sites
 
-**💡 Example:** A coffee shop attacker performing a man-in-the-middle attack on HTTP traffic can see your login credentials in plaintext using tools like Wireshark. HTTPS makes this data unreadable.`,
-  },
-  {
-    keywords: ["phishing", "phish"],
-    response: `🎣 **Threat Briefing: Phishing**
-
-**🧠 Answer:**
-Phishing is a social-engineering attack where adversaries impersonate trusted entities (banks, tech companies, colleagues) to steal credentials, financial data, or install malware.
-
-**🔍 Analysis:**
-Phishing is responsible for over 80% of reported security incidents. Attacks have become increasingly sophisticated with AI-generated content and pixel-perfect spoofed websites.
-
-**⚠️ Risk Level:** 🔴 High Risk — Most common attack vector globally
-
-**Types of phishing:**
-- 📧 **Email phishing** — Mass campaigns impersonating brands
-- 🎯 **Spear phishing** — Targeted attacks using personal information
-- 🐋 **Whaling** — Targeting C-level executives
-- 📱 **Smishing** — SMS-based phishing
-- 📞 **Vishing** — Voice call phishing
-
-**Detection indicators:**
-- Urgency language ("Act now!", "Account suspended!")
-- Mismatched sender domains
-- Generic greetings ("Dear Customer")
-- Spelling and grammar errors
-- Hover over links to check actual destination
-
-**🛡 Recommendation:**
-- Never click links in unexpected emails
-- Verify sender identity through official channels
-- Use our **Phishing Detector** tool for automated analysis
-- Report phishing to your email provider
-
-**💡 Example:** An attacker sends an email that looks exactly like a Microsoft 365 login page. When you enter your credentials, they're sent directly to the attacker's server.`,
+> 💡 **Rule of thumb:** Never enter sensitive information on an HTTP site. But don't assume HTTPS = trustworthy. Always verify you're on the *right* website, not just a *secure* one.`,
   },
   {
     keywords: ["password", "passwd"],
-    response: `🔐 **Security Advisory: Password Security**
+    patterns: [/strong password/, /good password/, /password (tip|advice|best|secure|safe)/],
+    response: () => `Here's the thing about passwords — **length beats complexity every time**.
 
-**🧠 Answer:**
-Passwords are the primary authentication method for most systems. Weak passwords are the #1 cause of account compromises, with billions of credentials leaked in data breaches.
+\`P@ssw0rd!\` looks complex, right? It gets cracked in seconds because it follows predictable patterns. \`my-dog-loves-tuesday-rainstorms\` is far more secure and actually memorable.
 
-**🔍 Analysis:**
-Attackers use credential stuffing (trying leaked passwords on other sites), dictionary attacks, and brute force to crack passwords. The average person reuses passwords across 5+ sites.
+**The modern password playbook:**
+1. **12+ characters minimum** — Each extra character multiplies cracking time exponentially
+2. **Passphrases > random gibberish** — Four random words strung together are both strong and memorable
+3. **Never reuse passwords** — One breach shouldn't unlock your whole digital life
+4. **Use a password manager** — Bitwarden (free), 1Password, or KeePass
+5. **Enable 2FA** — Even the best password needs a backup plan
 
-**⚠️ Risk Level:** 🔴 High Risk — Password reuse is an epidemic
+**The numbers:**
+| Password | Crack Time |
+|----------|-----------|
+| \`password123\` | Instant |
+| \`Tr0ub4dor&3\` | Hours |
+| \`correct-horse-battery-staple\` | Centuries |
 
-**Best practices:**
-1. **12+ characters minimum** — Length matters more than complexity
-2. **Use passphrases** — "correct-horse-battery-staple" is stronger than "P@ssw0rd!"
-3. **Never reuse passwords** — One breach exposes all accounts
-4. **Use a password manager** — Bitwarden, 1Password, KeePass
-5. **Enable 2FA** — Second layer of protection
-6. **Check for breaches** — haveibeenpwned.com
+**Check yourself:** haveibeenpwned.com will tell you if your email or passwords have appeared in known breaches.
 
-**🛡 Recommendation:**
-- Generate passwords with a password manager
-- Use our **Password Checker** tool to test strength
-- Change passwords immediately if a service is breached
-
-**💡 Example:** "password123" appears in over 10 million leaked credential databases. If you use it anywhere, attackers already have it.`,
+> 💡 You can paste a password right here in the chat and I'll analyze its strength instantly. Don't worry — nothing is stored or transmitted.`,
   },
   {
-    keywords: ["encryption", "encrypt", "decrypt", "caesar", "aes", "rsa", "cipher"],
-    response: `🔒 **Security Briefing: Encryption**
+    keywords: ["encryption", "encrypt", "decrypt", "caesar", "aes", "rsa", "cipher", "cryptography"],
+    response: `Encryption transforms readable data into unreadable gibberish that only authorized parties can decode. It's the foundation of all digital security.
 
-**🧠 Answer:**
-Encryption transforms readable data (plaintext) into unreadable ciphertext using mathematical algorithms and keys. Only someone with the correct key can decrypt it.
+**The two main types:**
 
-**🔍 Analysis:**
-Encryption is the backbone of digital security — protecting everything from WhatsApp messages to banking transactions. Without it, all digital communication would be readable by anyone intercepting it.
+**🔄 Symmetric (AES-256):**
+Same key encrypts and decrypts. Fast and efficient. Used for: file encryption, disk encryption, VPN tunnels.
 
-**⚠️ Risk Level:** 🟢 Low Risk (when using modern encryption)
+**🔑 Asymmetric (RSA):**
+Two keys — public (encrypt) and private (decrypt). Slower but solves the key-sharing problem. Used for: HTTPS, email signing, cryptocurrency.
 
-**Types:**
-- 🔄 **Symmetric** (AES-256) — Same key for encrypt/decrypt, fast
-- 🔑 **Asymmetric** (RSA) — Public/private key pair, used for key exchange
-- 📝 **Caesar Cipher** — Historical, shifts letters (educational only)
-- #️⃣ **Hashing** (SHA-256) — One-way transformation for passwords
+**In practice, they work together:**
+When you visit a bank's website, RSA handles the handshake and key exchange, then AES takes over for the actual data encryption. Best of both worlds.
 
-**Modern standards:**
-- AES-256 is used by governments and military
-- RSA-4096 secures internet communications
-- End-to-end encryption protects messaging apps
+**Other types you might encounter:**
+- #️⃣ **Hashing** (SHA-256) — One-way transformation, used for passwords
+- 📝 **Caesar Cipher** — Historical, shifts letters (educational only, trivially breakable)
+- 🔐 **End-to-end (E2EE)** — Only sender and receiver can read messages (Signal, WhatsApp)
 
-**🛡 Recommendation:**
-- Use encrypted messaging apps (Signal, WhatsApp)
-- Enable full-disk encryption on your devices
-- Try our **Encryption Tool** to see Caesar cipher in action
+**⚠️ Risk Level:** 🟢 Low (with modern encryption)
 
-**💡 Example:** When you visit a banking website, TLS uses asymmetric encryption to exchange keys, then switches to AES for fast, symmetric encryption of your session data.`,
+> 💡 Try our **Encryption Tool** to see Caesar cipher in action, or ask me about any specific encryption method!`,
   },
   {
-    keywords: ["safe online", "stay safe", "protect myself", "protect my account", "online safety", "cyber hygiene"],
-    response: `🛡 **Security Advisory: Staying Safe Online**
+    keywords: ["data breach", "data leak", "breach", "leaked", "pwned"],
+    response: `A data breach is when your personal information — passwords, emails, credit card numbers — gets exposed because a company's security failed.
 
-**🧠 Answer:**
-Online safety requires a layered defense approach — no single measure is enough. Think of it like a castle: multiple walls, guards, and moats working together.
+**The uncomfortable truth:**
+If you've been online for more than a few years, your data has *probably* been leaked. The Yahoo breach alone exposed 3 billion accounts. LinkedIn, Equifax, Adobe, Marriott — the list goes on.
 
-**🔍 Analysis:**
-The average person has 100+ online accounts but uses only 5 unique passwords. Combined with lack of 2FA and poor security awareness, most people are highly vulnerable.
+**What happens to your data after a breach:**
+1. It gets sold on dark web marketplaces (your email + password combo goes for ~$1)
+2. Attackers use **credential stuffing** — testing your leaked password on hundreds of other sites
+3. If you reuse passwords, they now have access to everything
 
-**⚠️ Risk Level:** 🟡 Medium Risk — Depends on your current practices
+**Check if you've been breached:**
+→ **haveibeenpwned.com** — Free, run by a security researcher, widely trusted
 
-**Essential cyber hygiene checklist:**
-1. ✅ Use unique, strong passwords (12+ chars) with a password manager
-2. ✅ Enable 2FA on all important accounts
-3. ✅ Keep all software and OS updated
-4. ✅ Be skeptical of unsolicited emails and messages
-5. ✅ Use HTTPS websites only for sensitive activities
-6. ✅ Use a VPN on public Wi-Fi
-7. ✅ Regularly review account permissions and connected apps
-8. ✅ Back up important data (3-2-1 rule)
-9. ✅ Use antivirus/EDR software
-10. ✅ Monitor your accounts for suspicious activity
+**⚠️ Risk Level:** 🔴 High
 
-**🛡 Recommendation:**
-- Start with passwords and 2FA — they stop 99% of attacks
-- Use our dashboard tools to check your security posture
+**If you find out you've been breached:**
+1. Change that password immediately (and anywhere you reused it)
+2. Enable 2FA on the affected account
+3. Monitor your financial accounts for unusual activity
+4. Consider a credit freeze if sensitive data was exposed
 
-**💡 Example:** Enabling 2FA alone would have prevented the vast majority of account takeovers in the last decade, including high-profile celebrity hacks.`,
+> 💡 The 2017 Equifax breach exposed Social Security numbers of 147 million people. That's nearly half the US population.`,
   },
   {
-    keywords: ["hack", "hacker", "how do hackers", "cyber attack", "attack"],
-    response: `⚔️ **Threat Briefing: How Cyber Attacks Work**
+    keywords: ["safe online", "stay safe", "protect myself", "protect my account", "online safety", "cyber hygiene", "security tips"],
+    response: () => `Here's my top 10 security checklist — think of it as your digital seatbelt:
 
-**🧠 Answer:**
-Cyber attacks follow a structured methodology. Understanding the attacker's playbook helps you defend against them.
+1. ✅ **Password manager** — Unique, strong passwords everywhere (Bitwarden is free and excellent)
+2. ✅ **2FA on everything** — Start with email, then banking, then social media
+3. ✅ **Keep software updated** — Those annoying update prompts fix security holes
+4. ✅ **Be skeptical of emails** — If it creates urgency, slow down
+5. ✅ **HTTPS only** for sensitive sites — Look for the padlock
+6. ✅ **VPN on public Wi-Fi** — Non-negotiable
+7. ✅ **Review app permissions** — Does that flashlight app really need your contacts?
+8. ✅ **Back up your data** — 3-2-1 rule (3 copies, 2 media types, 1 offsite)
+9. ✅ **Monitor for breaches** — Check haveibeenpwned.com periodically
+10. ✅ **Trust your instincts** — If something feels off, it probably is
 
-**🔍 Analysis:**
-The Cyber Kill Chain (developed by Lockheed Martin) outlines the typical attack lifecycle:
+**The 80/20 rule of security:**
+Items 1 and 2 alone will protect you from 99% of automated attacks. Start there if you're feeling overwhelmed.
 
-**Attack phases:**
-1. 🔍 **Reconnaissance** — Gathering info about the target (OSINT, social media)
-2. ⚔️ **Weaponization** — Creating malicious payloads (malware, exploits)
-3. 📧 **Delivery** — Sending the attack (phishing, watering hole, USB drops)
-4. 💥 **Exploitation** — Triggering the vulnerability
-5. 🚪 **Installation** — Establishing persistence (backdoors, rootkits)
-6. 📡 **Command & Control** — Remote control of compromised systems
-7. 🎯 **Actions on Objective** — Data theft, destruction, or ransomware
+> 💡 You don't need to be perfect — you just need to be a harder target than the next person. Attackers go for low-hanging fruit.`,
+  },
+  {
+    keywords: ["hack", "hacker", "cyber attack", "attack", "how do hackers"],
+    patterns: [/how.*hack/, /types.*attack/, /attack.*work/],
+    response: `Great question. Understanding how attacks work is the first step to defending against them.
 
-**⚠️ Risk Level:** 🔴 High Risk — Attacks are increasingly automated
+**The Cyber Kill Chain (Lockheed Martin framework):**
 
-**🛡 Recommendation:**
-- Defense-in-depth: multiple security layers
-- Regular security assessments and penetration testing
-- Employee security awareness training
-- Incident response plan ready before an attack happens
-- Monitor for indicators of compromise (IoCs)
+1. 🔍 **Recon** — Researching the target (LinkedIn, social media, company websites)
+2. ⚔️ **Weaponize** — Building the attack payload
+3. 📧 **Deliver** — Sending the attack (phishing email, infected website, USB drop)
+4. 💥 **Exploit** — Triggering the vulnerability
+5. 🚪 **Install** — Establishing persistence (backdoors, rootkits)
+6. 📡 **C2 (Command & Control)** — Remote control of the compromised system
+7. 🎯 **Act** — Data theft, ransomware deployment, or destruction
 
-**💡 Example:** The SolarWinds attack (2020) compromised 18,000+ organizations by inserting malicious code into a trusted software update — demonstrating how supply chain attacks bypass traditional defenses.`,
+**The uncomfortable truth:**
+Most attacks aren't sophisticated. They succeed because of weak passwords, unpatched software, and people clicking things they shouldn't.
+
+**⚠️ Risk Level:** 🔴 High — Attacks are increasingly automated
+
+**Defense philosophy:**
+It's not about making your system unhackable — that's impossible. It's about making it *expensive enough* that attackers move to easier targets.
+
+> 💡 The SolarWinds attack (2020) compromised 18,000+ organizations through a single poisoned software update. Supply chain attacks are the frontier of cyber warfare.`,
   },
   {
     keywords: ["firewall"],
-    response: `🧱 **Security Advisory: Firewalls**
-
-**🧠 Answer:**
-A firewall monitors and controls incoming/outgoing network traffic based on security rules. It acts as a barrier between trusted internal networks and untrusted external networks.
-
-**🔍 Analysis:**
-Firewalls are a foundational security control. Modern next-generation firewalls (NGFWs) inspect traffic at the application level, detect malware, and integrate with threat intelligence.
-
-**⚠️ Risk Level:** 🟢 Low Risk (when properly configured)
+    response: `A firewall is your network's bouncer — it decides what traffic gets in and what gets blocked based on rules you define.
 
 **Types:**
-- 🖥️ **Host-based** — Built into your OS (Windows Firewall, iptables)
-- 🌐 **Network-based** — Hardware appliances protecting entire networks
-- ☁️ **Cloud firewalls** — WAFs protecting web applications
-- 🔍 **NGFW** — Deep packet inspection + threat intelligence
+- 🖥️ **Host-based** — Built into your OS (Windows Firewall, iptables on Linux)
+- 🌐 **Network-based** — Hardware appliances protecting entire networks (Palo Alto, Fortinet)
+- ☁️ **WAF** — Web Application Firewalls (Cloudflare, AWS WAF) for websites
+- 🔍 **NGFW** — Next-Gen firewalls with deep packet inspection + AI threat detection
 
-**🛡 Recommendation:**
-- Keep your OS firewall enabled at all times
-- Configure rules to block unnecessary inbound connections
-- Use a web application firewall (WAF) for web services
-- Regularly review and update firewall rules
+**What it does well:**
+✅ Blocks unauthorized inbound connections
+✅ Filters traffic based on rules
+✅ Logs network activity for monitoring
 
-**💡 Example:** A properly configured firewall would have blocked the WannaCry ransomware by closing SMB port 445, preventing the worm from spreading across networks.`,
+**What it can't do:**
+❌ Stop phishing emails from being clicked
+❌ Prevent authorized users from making mistakes
+❌ Block encrypted malicious traffic it can't inspect
+
+**⚠️ Risk Level:** 🟢 Low (when properly configured)
+
+> 💡 Keep your OS firewall enabled at all times. It's free, built-in, and blocks a surprising amount of unwanted traffic.`,
   },
   {
     keywords: ["dark web", "darknet", "tor"],
-    response: `🕶️ **Intelligence Briefing: The Dark Web**
+    response: `The dark web is a part of the internet only accessible through special software like Tor. It's not inherently evil — journalists and activists use it for privacy — but it has a well-earned reputation as a marketplace for stolen data.
 
-**🧠 Answer:**
-The dark web is a portion of the internet only accessible through specialized software like Tor. While it has legitimate uses (privacy, censorship evasion), it's also a marketplace for stolen data and illegal services.
+**What's actually sold there:**
+- Stolen credentials: $1–$10 per account
+- Credit card numbers: $5–$30
+- Full identity packages ("fullz"): $10–$50
+- Malware kits: $50–$500
+- Ransomware-as-a-Service: Revenue sharing model
+- DDoS-for-hire: $20/hour
 
-**🔍 Analysis:**
-Stolen credentials, credit cards, and personal data from breaches are commonly sold on dark web marketplaces. "Fullz" (complete identity packages) sell for $10–$50.
+**Your data might already be there.**
+After any major breach, stolen records appear on dark web marketplaces within hours.
 
-**⚠️ Risk Level:** 🟡 Medium Risk — Your data may already be there
+**⚠️ Risk Level:** 🟡 Medium
 
-**What's sold:**
-- Stolen credentials and credit cards
-- Personal identity packages ("fullz")
-- Malware and exploit kits
-- Ransomware-as-a-Service (RaaS)
-- DDoS-for-hire services
+**What to do about it:**
+- Check haveibeenpwned.com to see if your data has been exposed
+- Use unique passwords everywhere (so one leak doesn't unlock everything)
+- Monitor your financial accounts for unauthorized charges
+- Consider identity theft protection if you've been in a major breach
 
-**🛡 Recommendation:**
-- Check haveibeenpwned.com for your exposed data
-- Use unique passwords — leaked credentials are tested everywhere
-- Monitor your financial accounts regularly
-- Consider identity theft protection services
-- Enable fraud alerts with credit bureaus
-
-**💡 Example:** After a major breach, your email/password combination appears on dark web marketplaces within hours. Attackers buy these in bulk and use credential stuffing to access your other accounts.`,
+> 💡 The dark web isn't some mysterious hacker lair — it's surprisingly commercial. It has customer reviews, money-back guarantees, and support tickets. Crime has become a service industry.`,
   },
   {
     keywords: ["wifi", "wi-fi", "wireless", "public wifi", "hotspot"],
-    response: `📶 **Security Advisory: Wi-Fi Security**
+    response: `Public Wi-Fi is convenient but inherently risky. Here's the deal: when you connect to an open network, anyone nearby can potentially see your traffic.
 
-**🧠 Answer:**
-Public Wi-Fi networks are inherently insecure. Attackers can create fake hotspots, intercept unencrypted traffic, and perform man-in-the-middle attacks.
+**The main threats:**
+- 👿 **Evil twin** — Attacker creates "Starbucks_Free_WiFi" — you connect, they see everything
+- 🔍 **Packet sniffing** — Tools like Wireshark capture unencrypted data passively
+- 🔄 **MITM attacks** — Attacker positions themselves between you and the router
+- 🍪 **Session hijacking** — Stealing your authentication cookies
 
-**🔍 Analysis:**
-"Evil twin" attacks involve creating a Wi-Fi hotspot with the same name as a legitimate one (e.g., "Starbucks_WiFi"). When you connect, all your traffic passes through the attacker's device.
+**The rules of public Wi-Fi:**
+1. **Always use a VPN** — This is the #1 defense
+2. Verify the network name with staff before connecting
+3. Avoid banking or entering sensitive data
+4. Disable auto-connect to open networks
+5. Use your phone's hotspot when possible — it's safer
 
-**⚠️ Risk Level:** 🔴 High Risk on public networks
+**⚠️ Risk Level:** 🔴 High on public networks
 
-**Threats:**
-- 👿 **Evil twin** — Fake hotspot impersonating legitimate Wi-Fi
-- 🔍 **Packet sniffing** — Intercepting unencrypted data
-- 🔄 **MITM attacks** — Inserting between you and the server
-- 📡 **Session hijacking** — Stealing authentication cookies
-
-**🛡 Recommendation:**
-- Use a VPN on public Wi-Fi (always)
-- Verify the network name with staff before connecting
-- Avoid accessing banking/sensitive sites on public Wi-Fi
-- Disable auto-connect to open networks
-- Use your mobile hotspot when possible
-
-**💡 Example:** At a coffee shop, an attacker sets up "CoffeeShop_FreeWiFi." You connect and log into your email. Without HTTPS, the attacker captures your credentials using Wireshark in real time.`,
+> 💡 Setting up an evil twin attack takes about 5 minutes with free tools. If the Wi-Fi is free and open, treat everything you do on it as potentially visible to strangers.`,
   },
   {
     keywords: ["ddos", "denial of service", "dos attack"],
-    response: `🌊 **Threat Briefing: DDoS Attacks**
+    response: `A DDoS (Distributed Denial of Service) attack floods a target with so much traffic that it can't serve legitimate users. It's like 10 million people trying to walk through one door at once.
 
-**🧠 Answer:**
-A Distributed Denial of Service (DDoS) attack floods a target with massive traffic, overwhelming its resources and making it unavailable to legitimate users.
+**The types:**
+- 🌊 **Volumetric** — Floods bandwidth (UDP flood, DNS amplification) — most common
+- 🔌 **Protocol** — Exhausts server resources (SYN flood, Ping of Death)
+- 📱 **Application layer** — Targets specific services (HTTP flood, Slowloris) — hardest to detect
 
-**🔍 Analysis:**
-Modern DDoS attacks can exceed 1 Tbps of traffic. Botnets of compromised IoT devices (like Mirai) are commonly used to generate this traffic.
+**Scale:**
+Modern DDoS attacks can exceed **1 Tbps** of traffic. The Mirai botnet used 100,000+ compromised IoT devices (cameras, routers, DVRs) to take down major websites.
 
-**⚠️ Risk Level:** 🔴 High Risk for online services
+**⚠️ Risk Level:** 🔴 High for online services
 
-**Types:**
-- 🌊 **Volumetric** — Flood bandwidth (UDP flood, DNS amplification)
-- 🔌 **Protocol** — Exhaust server resources (SYN flood, Ping of Death)
-- 📱 **Application layer** — Target specific services (HTTP flood, Slowloris)
+**Defense:**
+- CDN/DDoS protection (Cloudflare, AWS Shield, Akamai)
+- Rate limiting on APIs and login endpoints
+- Anycast network distribution
+- Have a DDoS response plan before you need one
 
-**🛡 Recommendation:**
-- Use CDN/DDoS protection services (Cloudflare, AWS Shield)
-- Implement rate limiting on APIs
-- Use anycast network distribution
-- Have an incident response plan for DDoS events
-
-**💡 Example:** The 2016 Dyn DNS attack used the Mirai botnet (100,000+ IoT devices) to take down major websites including Twitter, Netflix, and Reddit for hours.`,
+> 💡 The 2016 Dyn attack took down Twitter, Netflix, Reddit, and GitHub simultaneously. The weapons? Mostly unsecured home security cameras.`,
   },
   {
     keywords: ["zero day", "zero-day", "0day", "0-day"],
-    response: `💣 **Threat Briefing: Zero-Day Vulnerabilities**
+    response: `A zero-day is a vulnerability that the software vendor doesn't know about yet — meaning there are zero days of available patches. It's the most dangerous type of security flaw because there's no defense.
 
-**🧠 Answer:**
-A zero-day vulnerability is a software flaw unknown to the vendor, with no patch available. "Zero day" means developers have had zero days to fix it.
+**Why they're so valuable:**
+Zero-days are traded on both legitimate (bug bounty) and black markets:
+- Bug bounty: $10K–$250K (going to the vendor)
+- Gray market: $100K–$1M (going to governments)
+- Black market: $500K–$2.5M (going to attackers)
 
-**🔍 Analysis:**
-Zero-days are the most dangerous vulnerabilities because no defense exists. They're traded on black markets for $100K–$2.5M depending on the target software.
+**Recent examples that shook the industry:**
+- **Log4Shell (2021)** — A text string could execute code on millions of servers
+- **EternalBlue (2017)** — NSA-developed exploit leaked publicly, enabled WannaCry
+- **Pegasus (NSO Group)** — Zero-click phone exploitation, no user interaction needed
 
-**⚠️ Risk Level:** 🔴 Critical Risk — No patch available
+**⚠️ Risk Level:** 🔴 Critical
 
-**🛡 Recommendation:**
-- Keep all software updated for when patches are released
+**What can you do?**
+- Keep software updated so patches are applied the moment they're released
 - Use defense-in-depth (multiple security layers)
-- Employ behavior-based detection (EDR/XDR)
-- Follow security advisories from vendors
-- Use application sandboxing where possible
+- Behavior-based detection (EDR) can catch zero-days by spotting anomalous activity
+- Application sandboxing limits what an exploit can do
 
-**💡 Example:** The Log4Shell zero-day (2021) affected millions of servers worldwide. A simple text string could execute arbitrary code on vulnerable systems, leading to massive exploitation within hours of disclosure.`,
+> 💡 You can't prevent zero-days, but you can minimize their impact. Assume you'll be breached and plan accordingly — that's the modern security mindset.`,
+  },
+  {
+    keywords: ["sql injection", "sqli", "injection attack", "code injection"],
+    response: `SQL injection is when an attacker inserts malicious SQL code into a web form or URL to manipulate a database. It's been around since the 90s, and it's *still* one of the most common web vulnerabilities.
+
+**How it works (simplified):**
+Instead of entering a username, an attacker types:
+\`' OR '1'='1' --\`
+
+If the application doesn't sanitize input, this tricks the database into returning all records or bypassing authentication entirely.
+
+**What attackers can do with SQLi:**
+- Bypass login pages
+- Dump entire databases (usernames, passwords, credit cards)
+- Modify or delete data
+- Execute commands on the server
+
+**⚠️ Risk Level:** 🔴 High
+
+**Prevention (for developers):**
+- **Parameterized queries** — Never concatenate user input into SQL
+- **Input validation** — Whitelist expected input formats
+- **Least privilege** — Database accounts should have minimum permissions
+- **WAF** — Web Application Firewalls can catch common patterns
+
+> 💡 The 2008 Heartland Payment Systems breach (130 million credit cards stolen) started with a SQL injection attack. Always sanitize your inputs.`,
+  },
+  {
+    keywords: ["xss", "cross site scripting", "cross-site scripting"],
+    response: `Cross-Site Scripting (XSS) lets attackers inject malicious scripts into web pages that other users visit. When you load the page, the script runs in *your* browser with *your* permissions.
+
+**The three types:**
+- **Reflected XSS** — Malicious script in a URL parameter, executed when you click the link
+- **Stored XSS** — Script saved in a database (like a forum post), runs for every visitor
+- **DOM-based XSS** — Script manipulates the page's JavaScript directly
+
+**What attackers can do:**
+- Steal session cookies (hijack your logged-in session)
+- Redirect you to phishing sites
+- Modify page content (fake login forms)
+- Capture keystrokes
+
+**⚠️ Risk Level:** 🔴 High
+
+**Prevention:**
+- Output encoding (escape HTML entities)
+- Content Security Policy (CSP) headers
+- Input validation and sanitization
+- Use frameworks that auto-escape output (React, Angular)
+
+> 💡 React automatically escapes values rendered in JSX, which prevents most XSS attacks by default. That's one reason it's so popular for security-conscious development.`,
+  },
+  {
+    keywords: ["vpn vs proxy", "proxy", "proxy server"],
+    response: `Both VPNs and proxies route your traffic through another server, but they work very differently.
+
+**Proxy:**
+- Routes traffic at the application level (usually just your browser)
+- No encryption (unless it's HTTPS)
+- Hides your IP, but traffic is visible
+- Faster, simpler, cheaper
+
+**VPN:**
+- Routes ALL traffic from your device
+- Full encryption (AES-256 typically)
+- Hides your IP AND encrypts everything
+- Slightly slower, but much more secure
+
+**When to use what:**
+- **VPN** for security (public Wi-Fi, sensitive work, privacy)
+- **Proxy** for basic geo-unblocking or caching
+
+**⚠️ Risk Level:** 🟡 Medium (proxies alone) | 🟢 Low (VPN)
+
+> 💡 A proxy is like sending mail in a different envelope. A VPN is like sending mail in a locked, armored briefcase through an underground tunnel.`,
+  },
+  {
+    keywords: ["iot", "internet of things", "smart device", "smart home"],
+    response: `IoT (Internet of Things) devices — smart cameras, thermostats, doorbells, fridges — are notoriously insecure. They're essentially tiny computers with internet access and often terrible security.
+
+**Why IoT is a security nightmare:**
+- Many devices ship with default passwords (admin/admin)
+- Manufacturers rarely provide security updates
+- Limited computing power means weak or no encryption
+- Users rarely change default settings
+
+**Real-world impact:**
+The Mirai botnet turned 100,000+ compromised IoT devices into a weapon that took down major internet services in 2016.
+
+**⚠️ Risk Level:** 🟡 Medium to 🔴 High
+
+**Securing your smart home:**
+- Change default passwords immediately
+- Put IoT devices on a separate network (VLAN/guest network)
+- Keep firmware updated
+- Disable features you don't use (remote access, UPnP)
+- Buy from reputable manufacturers who commit to security updates
+
+> 💡 Your smart lightbulb probably has less security than a 1990s computer. Segment your network so compromised IoT devices can't reach your important stuff.`,
+  },
+  {
+    keywords: ["incident response", "security incident", "been hacked", "got hacked", "compromised"],
+    patterns: [/think.*(hacked|compromised|breached)/, /what.*do.*hacked/],
+    response: `If you think you've been hacked, here's your step-by-step action plan. Stay calm — panicking leads to mistakes.
+
+**Immediate actions (do these NOW):**
+1. 🔌 **Disconnect** affected devices from the internet
+2. 🔐 **Change passwords** on critical accounts (from a DIFFERENT device)
+3. 📱 **Enable 2FA** on everything, starting with email
+4. 🏦 **Alert your bank** if financial info may be compromised
+5. 📸 **Document everything** — screenshots, logs, suspicious emails
+
+**Next steps:**
+6. Run a full malware scan on affected devices
+7. Check haveibeenpwned.com for your email
+8. Review account activity and connected apps/sessions
+9. File reports (FTC.gov in the US, Action Fraud in the UK)
+10. Consider identity theft protection services
+
+**⚠️ Risk Level:** 🔴 High — Act quickly
+
+**Important mindset:**
+Don't be embarrassed. Security professionals get phished too. The important thing is responding quickly and learning from it.
+
+> 💡 Your email is the master key. If an attacker has your email, they can reset passwords on everything else. Secure it first, always.`,
+  },
+  {
+    keywords: ["cookie", "tracking", "tracker", "browser privacy", "fingerprint"],
+    patterns: [/track.*online/, /cookie.*privacy/],
+    response: `Cookies and trackers are how websites remember you — and how advertisers follow you across the internet.
+
+**Types of cookies:**
+- 🟢 **First-party** — Set by the site you're visiting (login sessions, preferences) — generally fine
+- 🔴 **Third-party** — Set by advertisers and trackers embedded in the site — these follow you everywhere
+- 🟡 **Supercookies** — Harder to delete, stored in unusual browser locations
+
+**Browser fingerprinting:**
+Even without cookies, sites can identify you by combining your browser version, screen resolution, installed fonts, and other details. This creates a unique "fingerprint" that's surprisingly accurate.
+
+**Protecting your privacy:**
+- Use Firefox or Brave (better default privacy than Chrome)
+- Install uBlock Origin (ad/tracker blocker)
+- Clear cookies regularly or use containers
+- Use private/incognito mode for sensitive browsing
+- Consider a privacy-focused search engine (DuckDuckGo, Startpage)
+
+**⚠️ Risk Level:** 🟡 Medium
+
+> 💡 Chrome is built by an advertising company. That doesn't make it insecure, but its incentives around privacy are... different from yours.`,
   },
 ];
 
-/* ── Main response generator ── */
+/* ── Intent understanding and matching ── */
+
+function normalizeQuery(q: string): string {
+  return q.toLowerCase()
+    .replace(/[?!.,;:'"]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function findBestMatch(q: string): TopicRule | null {
+  const normalized = normalizeQuery(q);
+
+  // 1. Exact keyword match
+  for (const rule of topicRules) {
+    if (rule.keywords.some((kw) => normalized.includes(kw))) return rule;
+  }
+
+  // 2. Pattern match
+  for (const rule of topicRules) {
+    if (rule.patterns?.some((p) => p.test(normalized))) return rule;
+  }
+
+  // 3. Fuzzy match: check if words relate to a topic
+  const fuzzyMap: Record<string, string[]> = {
+    "phishing": ["scam", "fake email", "suspicious email", "fraud email", "impersonat"],
+    "password": ["strong password", "weak password", "password tip", "password safe", "credential"],
+    "malware": ["virus", "infected", "malicious software", "computer sick"],
+    "ransomware": ["files encrypted", "locked files", "pay ransom"],
+    "vpn": ["hide ip", "private browsing", "anonymity"],
+    "2fa": ["two step", "verification code", "security code", "otp"],
+    "hack": ["penetration", "exploit", "vulnerability", "breach", "intrusion"],
+    "encryption": ["encode", "decode", "cipher", "encrypted"],
+    "safe online": ["protect", "safety", "secure myself", "best practices", "hygiene"],
+    "data breach": ["leaked", "exposed", "compromised data", "stolen data"],
+    "dark web": ["underground", "black market", "illegal market"],
+    "wifi": ["wireless", "hotspot", "network security"],
+    "firewall": ["block traffic", "network filter"],
+    "ddos": ["server down", "flood attack", "traffic attack"],
+    "zero day": ["unknown vulnerability", "unpatched"],
+    "social engineering": ["trick", "manipulate", "deceive", "pretend"],
+    "incident response": ["hacked", "compromised", "what do i do", "emergency"],
+    "sql injection": ["database attack", "sql", "inject"],
+    "xss": ["script injection", "cross site"],
+    "iot": ["smart device", "smart home", "connected device"],
+    "cookie": ["tracking", "privacy", "fingerprint", "tracker"],
+  };
+
+  for (const [topic, aliases] of Object.entries(fuzzyMap)) {
+    if (aliases.some((a) => normalized.includes(a))) {
+      const match = topicRules.find((r) => r.keywords.some((kw) => kw.includes(topic) || topic.includes(kw)));
+      if (match) return match;
+    }
+  }
+
+  return null;
+}
+
+/* ── Greeting detection ── */
+function isGreeting(q: string): boolean {
+  return /^(h(ello|i|ey|owdy)|what('s| is) up|yo|sup|good (morning|evening|afternoon)|greetings|help|what can you do|how does this work|who are you|what are you)\b/i.test(q);
+}
+
+/* ── Thank you detection ── */
+function isThankYou(q: string): boolean {
+  return /^(thanks?|thank you|thx|ty|appreciate|cheers|great|awesome|perfect|nice|cool|got it|understood)\b/i.test(q);
+}
+
+/* ── Main Response Generator ── */
 export function generateResponse(input: string): string {
   const trimmed = input.trim();
   const q = trimmed.toLowerCase();
 
-  // Smart input detection: URL, email text, or password
+  // Auto-detect input type (URL, scam text, password)
   const inputType = detectInputType(trimmed);
-
   if (inputType === "url") return analyzeUrl(trimmed);
   if (inputType === "email-text") return analyzeEmailText(trimmed);
   if (inputType === "password-candidate") return analyzePassword(trimmed);
 
-  // Check explicit analysis requests for URLs embedded in questions
+  // Check for URLs embedded in questions
   const urlMatch = trimmed.match(/https?:\/\/[^\s]+/i) || trimmed.match(/(www\.)?[\w-]+\.\w{2,}[^\s]*/i);
-  if (urlMatch && (q.includes("safe") || q.includes("check") || q.includes("secure") || q.includes("legit"))) {
+  if (urlMatch && (q.includes("safe") || q.includes("check") || q.includes("secure") || q.includes("legit") || q.includes("suspicious") || q.includes("trust"))) {
     return analyzeUrl(urlMatch[0]);
   }
 
-  // Greeting
-  if (/^(hello|hi|hey|help|what can you do|how does this work)\b/i.test(q)) {
-    return `👋 **Welcome to CyberGuard AI Assistant**
+  // Greetings
+  if (isGreeting(q)) {
+    return randomPick([
+      `Hey there! 👋 I'm your CyberGuard AI assistant — think of me as your personal cybersecurity expert.
 
-I'm your intelligent cybersecurity analyst. I can analyze threats, explain concepts, and provide security recommendations.
+**Here's what I can help with:**
+- 🔗 Paste a **URL** and I'll tell you if it's safe
+- 📧 Paste **suspicious text** and I'll check it for scam indicators
+- 🔐 Paste a **password** and I'll evaluate its strength
+- ❓ Ask me **anything** about cybersecurity
 
-**🧠 What I can do:**
+I cover everything from phishing and malware to encryption, VPNs, zero-days, and more. No question is too basic or too advanced — just ask!`,
+      `Hello! 👋 Welcome to CyberGuard AI.
 
-- 🔗 **Analyze URLs** — Paste any link and I'll assess its safety
-- 📧 **Detect scams** — Paste suspicious email text for analysis
-- 🔐 **Check passwords** — Enter a password to test its strength
-- 🎣 **Explain threats** — Ask about phishing, malware, ransomware, etc.
-- 🛡 **Security advice** — Get expert recommendations
+I'm here to help you understand and defend against cyber threats. You can ask me anything — from "What is phishing?" to advanced topics like zero-day exploits and SQL injection.
 
-**💡 Try asking:**
-- "What is phishing?"
-- "How do hackers crack passwords?"
-- "What is a zero-day vulnerability?"
-- Or paste a URL, email text, or password for instant analysis!
+**Quick start:**
+- Paste a link → I'll analyze its safety
+- Paste email text → I'll detect scam patterns
+- Paste a password → I'll check its strength
+- Or just ask a question!
 
-*Based on rule-based security intelligence — no data is stored or transmitted.*`;
+What's on your mind?`,
+    ]);
+  }
+
+  // Thank you
+  if (isThankYou(q)) {
+    return randomPick([
+      "Glad I could help! 🛡️ Feel free to ask anything else — I'm always here to keep you informed and secure.",
+      "You're welcome! If anything else comes up, don't hesitate to ask. Stay safe out there! 🔐",
+      "Happy to help! Remember — staying informed is the best defense. Come back anytime! 💪",
+    ]);
   }
 
   // Topic matching
-  for (const rule of topicRules) {
-    if (rule.keywords.some((kw) => q.includes(kw))) {
-      return rule.response;
-    }
+  const match = findBestMatch(q);
+  if (match) {
+    return typeof match.response === "function" ? match.response() : match.response;
   }
 
-  // Smart fallback — try to give relevant context
-  return `🧠 **Security Intelligence Response**
+  // Intelligent fallback — attempt to give relevant guidance
+  const relatedTopics: string[] = [];
+  if (/protect|safe|secur|defend/i.test(q)) relatedTopics.push("online safety", "2FA", "password security");
+  if (/email|message|text/i.test(q)) relatedTopics.push("phishing", "scam detection");
+  if (/website|link|url|domain/i.test(q)) relatedTopics.push("HTTPS", "URL analysis");
+  if (/network|internet|connect/i.test(q)) relatedTopics.push("VPN", "Wi-Fi security", "firewalls");
+  if (/attack|threat|danger|risk/i.test(q)) relatedTopics.push("malware", "ransomware", "DDoS");
+  if (/privacy|track|data/i.test(q)) relatedTopics.push("browser privacy", "data breaches", "dark web");
 
-Based on my cybersecurity knowledge, I don't have a specific briefing for "${trimmed.length > 50 ? trimmed.slice(0, 50) + "…" : trimmed}" — but here's what I can share:
+  if (relatedTopics.length > 0) {
+    return `That's a great question. While I don't have a specific briefing on that exact topic, it seems related to **${relatedTopics.join(", ")}**.
 
-**🔍 General Security Guidance:**
+Let me share what's relevant from a cybersecurity perspective:
 
-From a cybersecurity perspective, the best defense is always layered:
+**General guidance:**
+- Always assume that any system or account *could* be targeted
+- Layer your defenses — no single tool or practice is enough
+- Stay updated on emerging threats in your area of concern
 
-1. **Protect your identity** — Strong passwords + 2FA on all accounts
-2. **Protect your data** — Encryption + regular backups
-3. **Protect your network** — VPN on public Wi-Fi + firewall enabled
-4. **Stay informed** — Follow security advisories and update promptly
-5. **Be skeptical** — Verify before clicking, downloading, or sharing info
+**Want me to go deeper?** Try asking about:
+${relatedTopics.map((t) => `- "${t}"`).join("\n")}
 
-**💡 Try asking me about:**
-- Specific threats: phishing, malware, ransomware, DDoS, zero-day
-- Security tools: VPN, 2FA, encryption, firewalls
-- Best practices: password security, online safety, Wi-Fi security
-- Or **paste a URL, email text, or password** for instant analysis
+Or paste a URL, email text, or password and I'll analyze it right away.`;
+  }
 
-**🛡 Recommendation:** If you're dealing with a specific security concern, describe it in detail and I'll provide targeted analysis.
+  // Final fallback — conversational and helpful
+  return randomPick([
+    `Interesting question! That's a bit outside my core cybersecurity knowledge base, but let me share what I think is relevant:
 
-*CyberGuard AI — Your intelligent security companion*`;
+From a security perspective, the fundamentals always apply:
+- **Protect your accounts** with strong, unique passwords and 2FA
+- **Be cautious** with links, downloads, and unsolicited messages
+- **Stay updated** — patch your software and stay informed about threats
+
+**I'm best at answering questions about:**
+Phishing, malware, passwords, encryption, VPNs, 2FA, zero-days, data breaches, firewalls, DDoS, social engineering, Wi-Fi security, SQL injection, and more.
+
+Try rephrasing your question with a cybersecurity angle, or ask me about a specific topic! 🛡️`,
+    `I want to give you the best answer possible, and I'm not sure I fully understand what you're looking for. Could you rephrase that?
+
+**Here are some things I'm great at:**
+- Explaining cybersecurity concepts (phishing, malware, encryption, etc.)
+- Analyzing URLs, emails, and passwords for security issues
+- Providing actionable security recommendations
+
+**Some questions you could try:**
+- "How do I protect my online accounts?"
+- "What is ransomware and how does it work?"
+- "Is this link safe?" (paste any URL)
+
+I'm here to help — just point me in the right direction! 💬`,
+  ]);
 }
