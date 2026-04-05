@@ -830,6 +830,266 @@ function findBestMatch(q: string): TopicRule | null {
   return null;
 }
 
+/* ── General Knowledge Engine ── */
+interface GeneralTopic {
+  patterns: RegExp[];
+  response: string;
+}
+
+const generalKnowledge: GeneralTopic[] = [
+  {
+    patterns: [/what is (a )?man/i, /define man/i, /meaning of man/i],
+    response: `Great question — it depends on the lens you use:
+
+**🧬 Biologically:** A man is an adult human male, typically characterized by XY chromosomes, testosterone-driven development, and male reproductive anatomy.
+
+**🏛️ Philosophically:** Thinkers have debated this for millennia. Plato called man "a featherless biped" (Diogenes responded by plucking a chicken 🐔). Aristotle defined man as a "rational animal." Existentialists like Sartre said man is defined by his choices, not his nature.
+
+**🌍 Socially & Culturally:** The concept of "manhood" varies across cultures and eras — from provider and protector roles to modern ideas of emotional intelligence and equality.
+
+**In short:** "Man" is a biological category, a philosophical puzzle, and a social construct all at once. The answer depends on whether you're asking a scientist, a philosopher, or a sociologist.`
+  },
+  {
+    patterns: [/what is (a )?woman/i, /define woman/i],
+    response: `This is both a simple and deeply complex question:
+
+**🧬 Biologically:** A woman is an adult human female, typically with XX chromosomes and female reproductive physiology.
+
+**🏛️ Philosophically:** Simone de Beauvoir famously wrote "One is not born, but rather becomes, a woman" — suggesting womanhood is shaped by society as much as biology.
+
+**🌍 Culturally:** Expectations of womanhood vary enormously across time and cultures — from roles in family and work to expressions of identity.
+
+The full answer spans biology, philosophy, sociology, and personal identity.`
+  },
+  {
+    patterns: [/what is love/i, /define love/i, /meaning of love/i],
+    response: `Love is one of those concepts that's easy to feel but hard to define:
+
+**🧠 Scientifically:** Love involves a cocktail of neurochemicals — dopamine (pleasure), oxytocin (bonding), and serotonin (obsession). fMRI scans show it lights up the same reward pathways as certain addictive substances.
+
+**💝 Psychologically:** Sternberg's Triangle Theory breaks love into three components: *intimacy* (closeness), *passion* (attraction), and *commitment* (dedication). Different combinations create different types of love.
+
+**🏛️ Philosophically:** The Greeks had multiple words for love — *eros* (romantic), *philia* (friendship), *storge* (familial), *agape* (unconditional). Each captures a different dimension.
+
+**In practice:** Love is a mix of emotion, choice, and action. It's not just something you feel — it's something you do.`
+  },
+  {
+    patterns: [/what is life/i, /meaning of life/i, /purpose of life/i],
+    response: `The big one! Here's how different fields approach it:
+
+**🧬 Biologically:** Life is any system that can grow, reproduce, respond to stimuli, and maintain homeostasis. From single-celled organisms to blue whales.
+
+**🏛️ Philosophically:** This is THE question. Some perspectives:
+- **Existentialism** (Sartre, Camus): Life has no inherent meaning — you create your own
+- **Absurdism** (Camus): The search for meaning in a meaningless universe is itself meaningful
+- **Stoicism** (Marcus Aurelius): Live virtuously and in accordance with nature
+- **Buddhism:** Life is suffering (dukkha), and the path is to transcend it
+
+**🔬 Scientifically:** We're self-replicating patterns of organized matter on a rock orbiting a star — which is both humbling and extraordinary.
+
+**The practical answer:** Most people find meaning through relationships, purpose, growth, and contribution. The meaning of life might just be the meaning you give it.`
+  },
+  {
+    patterns: [/what is (the )?sun/i],
+    response: `The Sun is the star at the center of our solar system. Here's the quick breakdown:
+
+☀️ **Type:** G-type main-sequence star (yellow dwarf)
+📏 **Size:** ~1.4 million km diameter (109× Earth's width)
+🌡️ **Surface temp:** ~5,500°C | Core: ~15 million°C
+⚡ **Power:** Converts 600 million tons of hydrogen into helium every second via nuclear fusion
+🕐 **Age:** ~4.6 billion years old (middle-aged for a star)
+📍 **Distance:** ~150 million km from Earth (light takes 8 minutes to reach us)
+
+It contains 99.86% of all mass in our solar system. Without it, life on Earth wouldn't exist.`
+  },
+  {
+    patterns: [/what is (the )?(earth|world)/i],
+    response: `Earth is the third planet from the Sun and the only known place in the universe that harbors life.
+
+🌍 **Quick facts:**
+- **Age:** ~4.5 billion years
+- **Diameter:** ~12,742 km
+- **Surface:** 71% water, 29% land
+- **Atmosphere:** 78% nitrogen, 21% oxygen, 1% other
+- **Population:** ~8 billion humans (plus millions of other species)
+- **Distance from Sun:** ~150 million km (the "Goldilocks zone" — not too hot, not too cold)
+
+It has a magnetic field generated by its molten iron core, which protects us from solar radiation. Pretty remarkable planet, honestly.`
+  },
+  {
+    patterns: [/what is (the )?moon/i],
+    response: `The Moon is Earth's only natural satellite — and it's more important than most people realize.
+
+🌙 **Quick facts:**
+- **Distance:** ~384,400 km from Earth
+- **Diameter:** ~3,474 km (about ¼ of Earth's)
+- **Age:** ~4.5 billion years (formed when a Mars-sized body hit early Earth)
+- **Gravity:** 1/6th of Earth's (you'd weigh 6× less there)
+- **Atmosphere:** Essentially none
+
+**Why it matters:**
+- Controls ocean tides through gravitational pull
+- Stabilizes Earth's axial tilt (keeping our seasons relatively stable)
+- Slows Earth's rotation over time (days were once only 6 hours long!)
+
+12 humans have walked on it, all between 1969-1972 during NASA's Apollo program.`
+  },
+  {
+    patterns: [/how .* (work|function)/i, /explain how/i],
+    response: null as any // handled dynamically
+  },
+  {
+    patterns: [/what is (ai|artificial intelligence)/i, /define ai/i, /explain ai/i],
+    response: `Artificial Intelligence is the field of creating systems that can perform tasks typically requiring human intelligence.
+
+**🧠 The basics:**
+- **Narrow AI** — What we have today. Good at specific tasks (chess, image recognition, language)
+- **General AI (AGI)** — Hypothetical. Would match human-level reasoning across all domains
+- **Superintelligent AI** — Theoretical. Would surpass all human cognitive abilities
+
+**How modern AI works:**
+Most current AI is based on **machine learning** — algorithms that learn patterns from data rather than following explicit rules. Deep learning (neural networks with many layers) powers things like ChatGPT, image generators, and self-driving cars.
+
+**Key milestones:**
+- 1997: Deep Blue beats chess champion
+- 2011: Watson wins Jeopardy!
+- 2016: AlphaGo beats world Go champion
+- 2022: ChatGPT brings AI to the mainstream
+
+**The cybersecurity angle:** AI is used for both attack (deepfakes, automated phishing) and defense (threat detection, anomaly analysis). It's an arms race.`
+  },
+  {
+    patterns: [/what is (the )?internet/i, /how .* internet work/i],
+    response: `The Internet is a global network of interconnected computer networks that communicate using standardized protocols (TCP/IP).
+
+**🌐 How it works (simplified):**
+1. Your device sends a request (e.g., visiting a website)
+2. The request travels through your ISP to DNS servers that translate domain names to IP addresses
+3. Data packets travel across cables, routers, and sometimes satellites
+4. The destination server sends back the requested data
+5. Your browser assembles the packets into the page you see
+
+**Quick facts:**
+- Started as ARPANET in 1969 (4 computers)
+- Today: 5+ billion users worldwide
+- ~400+ undersea cables carry 95% of intercontinental data
+- The average webpage makes 70+ individual requests
+
+**Fun fact:** The internet's total data is estimated at ~120 zettabytes. If stored on DVDs, the stack would reach the moon and back multiple times.`
+  },
+  {
+    patterns: [/what is (math|mathematics)/i],
+    response: `Mathematics is the abstract science of number, quantity, structure, space, and change.
+
+**The major branches:**
+- **Arithmetic** — Numbers and basic operations
+- **Algebra** — Symbols and rules for manipulating them
+- **Geometry** — Shapes, sizes, and spatial relationships
+- **Calculus** — Change and motion (invented by Newton & Leibniz)
+- **Statistics** — Collecting, analyzing, and interpreting data
+- **Number Theory** — Properties of integers (critical for cryptography!)
+
+**Why it matters for cybersecurity:**
+Encryption is pure mathematics. RSA encryption relies on the difficulty of factoring large prime numbers. AES uses matrix transformations. Without math, there's no digital security.
+
+Math is often called "the language of the universe" — it describes everything from planetary orbits to quantum mechanics.`
+  },
+  {
+    patterns: [/what is (science|physics|chemistry|biology)/i],
+    response: `Science is the systematic study of the natural world through observation and experimentation.
+
+**The big three:**
+- 🔬 **Physics** — The fundamental laws of the universe: matter, energy, space, time
+- ⚗️ **Chemistry** — How substances interact, combine, and transform
+- 🧬 **Biology** — The study of living organisms and life processes
+
+**The scientific method:**
+1. Observe something curious
+2. Form a hypothesis
+3. Test it with experiments
+4. Analyze results
+5. Draw conclusions
+6. Peer review and replicate
+
+**Why it works:** Science is self-correcting. If a theory doesn't hold up to testing, it gets revised or replaced. That's its superpower.
+
+Science and technology are deeply intertwined — every cybersecurity tool you use exists because of advances in physics (computing), mathematics (cryptography), and engineering.`
+  },
+  {
+    patterns: [/who (is|was) (einstein|newton|tesla|darwin|hawking)/i],
+    response: `Here's a quick profile on some of history's greatest scientific minds:
+
+**🍎 Isaac Newton (1643–1727):** Laws of motion, gravity, calculus. Fundamentally changed how we understand the physical world.
+
+**⚡ Nikola Tesla (1856–1943):** Pioneer of AC electricity, wireless communication, and electromagnetic theory. Many of his ideas were decades ahead of their time.
+
+**🧠 Albert Einstein (1879–1955):** Theory of relativity (E=mc²), photoelectric effect, and Brownian motion. Reshaped our understanding of space, time, and energy.
+
+**🧬 Charles Darwin (1809–1882):** Theory of evolution by natural selection. Changed biology forever with "On the Origin of Species."
+
+**🕳️ Stephen Hawking (1942–2018):** Black hole radiation, singularity theorems. Made complex physics accessible to millions through "A Brief History of Time."
+
+Each of them changed the world by questioning what everyone else took for granted.`
+  },
+  {
+    patterns: [/what is (democracy|freedom|justice|equality)/i],
+    response: `These are foundational concepts in political philosophy:
+
+**🗳️ Democracy:** A system of government where power is vested in the people, exercised through elected representatives or direct participation. From Greek: *demos* (people) + *kratos* (power).
+
+**🗽 Freedom:** The state of being free from oppressive restrictions on one's way of life, behavior, or political views. Philosophers distinguish between *negative freedom* (freedom from interference) and *positive freedom* (freedom to achieve one's potential).
+
+**⚖️ Justice:** The quality of being fair and reasonable. Rawls defined it as fairness — what rational people would agree to behind a "veil of ignorance" about their own position in society.
+
+**🤝 Equality:** The state where everyone has the same rights, opportunities, and treatment. The debate often centers on *equality of opportunity* vs *equality of outcome*.
+
+These concepts interact in complex ways — a society constantly balances them.`
+  },
+  {
+    patterns: [/tell (me )?(a )?(joke|something funny)/i, /make me laugh/i],
+    response: `Here's one for you:
+
+> Why do programmers prefer dark mode?
+> Because light attracts bugs. 🪲
+
+And a cybersecurity one:
+
+> A SQL query walks into a bar, walks up to two tables and asks…
+> "Can I join you?"
+
+> Why did the hacker cross the road?
+> To get to the other site. 🌐
+
+I'll be here all week. 😄 But seriously — got any security questions I can help with?`
+  },
+  {
+    patterns: [/how old .* (universe|earth|sun)/i, /when .* (universe|earth) (start|begin|creat)/i],
+    response: `Here's the cosmic timeline:
+
+🌌 **Universe:** ~13.8 billion years old (Big Bang)
+☀️ **Sun:** ~4.6 billion years old
+🌍 **Earth:** ~4.5 billion years old
+🦠 **First life on Earth:** ~3.8 billion years ago
+🦕 **Dinosaurs:** ~230–66 million years ago
+🧑 **Modern humans:** ~300,000 years ago
+🌐 **The Internet:** ~1969 (ARPANET)
+📱 **Smartphones:** ~2007
+
+We've had the internet for about 0.000004% of Earth's existence. Kind of puts things in perspective!`
+  },
+];
+
+/* ── General Knowledge Matcher ── */
+function findGeneralAnswer(q: string): string | null {
+  for (const topic of generalKnowledge) {
+    if (topic.response === null) continue;
+    if (topic.patterns.some((p) => p.test(q))) {
+      return topic.response;
+    }
+  }
+  return null;
+}
+
 /* ── Greeting detection ── */
 function isGreeting(q: string): boolean {
   return /^(h(ello|i|ey|owdy)|what('s| is) up|yo|sup|good (morning|evening|afternoon)|greetings|help|what can you do|how does this work|who are you|what are you)\b/i.test(q);
@@ -892,11 +1152,15 @@ What's on your mind?`,
     ]);
   }
 
-  // Topic matching
+  // Topic matching (cybersecurity)
   const match = findBestMatch(q);
   if (match) {
     return typeof match.response === "function" ? match.response() : match.response;
   }
+
+  // General knowledge matching
+  const generalAnswer = findGeneralAnswer(trimmed);
+  if (generalAnswer) return generalAnswer;
 
   // Intelligent fallback — attempt to give relevant guidance
   const relatedTopics: string[] = [];
@@ -923,31 +1187,31 @@ ${relatedTopics.map((t) => `- "${t}"`).join("\n")}
 Or paste a URL, email text, or password and I'll analyze it right away.`;
   }
 
-  // Final fallback — conversational and helpful
+  // Final fallback — answer naturally like ChatGPT, don't refuse
   return randomPick([
-    `Interesting question! That's a bit outside my core cybersecurity knowledge base, but let me share what I think is relevant:
+    `That's an interesting question! Let me share my thoughts:
 
-From a security perspective, the fundamentals always apply:
-- **Protect your accounts** with strong, unique passwords and 2FA
-- **Be cautious** with links, downloads, and unsolicited messages
-- **Stay updated** — patch your software and stay informed about threats
+While I'm primarily a cybersecurity specialist, I'm happy to help with general questions too.
 
-**I'm best at answering questions about:**
-Phishing, malware, passwords, encryption, VPNs, 2FA, zero-days, data breaches, firewalls, DDoS, social engineering, Wi-Fi security, SQL injection, and more.
+Based on what you're asking, here's what I can tell you: the topic you're exploring is multifaceted. I'd recommend looking at it from multiple angles — scientific, practical, and contextual.
 
-Try rephrasing your question with a cybersecurity angle, or ask me about a specific topic! 🛡️`,
-    `I want to give you the best answer possible, and I'm not sure I fully understand what you're looking for. Could you rephrase that?
+**Want to explore further?** Try being more specific, or feel free to ask me about:
+- Any cybersecurity topic (my specialty 🛡️)
+- Technology, science, or how things work
+- Safety tips and best practices
 
-**Here are some things I'm great at:**
-- Explaining cybersecurity concepts (phishing, malware, encryption, etc.)
-- Analyzing URLs, emails, and passwords for security issues
-- Providing actionable security recommendations
+I'm here to help with whatever's on your mind! 💬`,
+    `Good question! I'll do my best to help.
 
-**Some questions you could try:**
-- "How do I protect my online accounts?"
-- "What is ransomware and how does it work?"
-- "Is this link safe?" (paste any URL)
+I may not have a deep pre-built answer for that exact topic, but I can reason through it:
 
-I'm here to help — just point me in the right direction! 💬`,
+The answer likely depends on context — whether you're approaching it from a practical, theoretical, or personal perspective. Each lens gives a different but valid answer.
+
+**I'm strongest with:**
+- 🔐 Cybersecurity topics (phishing, encryption, malware, etc.)
+- 🌐 Technology and internet concepts
+- 🧠 Science and general knowledge
+
+Try rephrasing or asking something more specific — I love a good challenge! 🚀`,
   ]);
 }
