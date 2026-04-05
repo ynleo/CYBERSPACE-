@@ -128,6 +128,7 @@ const AiAssistant = () => {
                     </div>
                   </div>
                 )}
+                <div ref={bottomRef} />
               </div>
             </ScrollArea>
 
