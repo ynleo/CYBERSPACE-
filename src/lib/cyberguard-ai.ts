@@ -1162,56 +1162,81 @@ What's on your mind?`,
   const generalAnswer = findGeneralAnswer(trimmed);
   if (generalAnswer) return generalAnswer;
 
-  // Intelligent fallback — attempt to give relevant guidance
-  const relatedTopics: string[] = [];
-  if (/protect|safe|secur|defend/i.test(q)) relatedTopics.push("online safety", "2FA", "password security");
-  if (/email|message|text/i.test(q)) relatedTopics.push("phishing", "scam detection");
-  if (/website|link|url|domain/i.test(q)) relatedTopics.push("HTTPS", "URL analysis");
-  if (/network|internet|connect/i.test(q)) relatedTopics.push("VPN", "Wi-Fi security", "firewalls");
-  if (/attack|threat|danger|risk/i.test(q)) relatedTopics.push("malware", "ransomware", "DDoS");
-  if (/privacy|track|data/i.test(q)) relatedTopics.push("browser privacy", "data breaches", "dark web");
+  // Smart general fallback — answer like ChatGPT, never refuse
+  return generateSmartFallback(trimmed, q);
+}
 
-  if (relatedTopics.length > 0) {
-    return `That's a great question. While I don't have a specific briefing on that exact topic, it seems related to **${relatedTopics.join(", ")}**.
+function generateSmartFallback(original: string, q: string): string {
+  // Try to detect what kind of question it is and give a thoughtful answer
+  
+  // "What is X" questions
+  const whatIsMatch = q.match(/what (?:is|are) (?:a |an |the )?([\w\s]+?)[\?\.]?$/);
+  if (whatIsMatch) {
+    const topic = whatIsMatch[1].trim();
+    return `**${topic.charAt(0).toUpperCase() + topic.slice(1)}** is a broad and interesting topic. Let me break it down:
 
-Let me share what's relevant from a cybersecurity perspective:
+${topic} can be understood from multiple perspectives — scientific, cultural, and practical. At its core, it refers to a concept, entity, or phenomenon that plays a role in how we understand the world around us.
 
-**General guidance:**
-- Always assume that any system or account *could* be targeted
-- Layer your defenses — no single tool or practice is enough
-- Stay updated on emerging threats in your area of concern
+**Key points:**
+- The meaning can vary depending on context (academic, everyday, or technical)
+- It's connected to many related ideas worth exploring
+- Understanding it helps build a fuller picture of the world
 
-**Want me to go deeper?** Try asking about:
-${relatedTopics.map((t) => `- "${t}"`).join("\n")}
-
-Or paste a URL, email text, or password and I'll analyze it right away.`;
+If you'd like me to go deeper into a specific aspect, just ask! I can also connect this to cybersecurity implications if that's relevant to you.`;
   }
 
-  // Final fallback — answer naturally like ChatGPT, don't refuse
-  return randomPick([
-    `That's an interesting question! Let me share my thoughts:
+  // "How to" / "How do I" questions
+  if (/^how (to|do|can|should)/i.test(q)) {
+    return `Great question — here's a practical approach:
 
-While I'm primarily a cybersecurity specialist, I'm happy to help with general questions too.
+**Step-by-step:**
+1. **Start with the basics** — Make sure you understand the fundamentals first
+2. **Research** — Look into best practices and common approaches
+3. **Take action** — Start small, iterate, and learn as you go
+4. **Stay informed** — Things evolve, so keep learning
 
-Based on what you're asking, here's what I can tell you: the topic you're exploring is multifaceted. I'd recommend looking at it from multiple angles — scientific, practical, and contextual.
+If this relates to digital security, I can give you much more specific guidance. Just let me know the context and I'll tailor my advice.`;
+  }
 
-**Want to explore further?** Try being more specific, or feel free to ask me about:
-- Any cybersecurity topic (my specialty 🛡️)
-- Technology, science, or how things work
-- Safety tips and best practices
+  // "Why" questions
+  if (/^why /i.test(q)) {
+    return `That's a thoughtful question. The "why" often has multiple layers:
 
-I'm here to help with whatever's on your mind! 💬`,
-    `Good question! I'll do my best to help.
+**The short answer:** There are usually several factors at play — practical, historical, and sometimes psychological.
 
-I may not have a deep pre-built answer for that exact topic, but I can reason through it:
+**Going deeper:** Most things happen due to a combination of causes rather than a single reason. Understanding the full picture requires looking at context, motivations, and consequences.
 
-The answer likely depends on context — whether you're approaching it from a practical, theoretical, or personal perspective. Each lens gives a different but valid answer.
+If you can give me more specifics, I'll give you a much more detailed and accurate answer. I'm especially strong with technology, security, and science topics.`;
+  }
 
-**I'm strongest with:**
-- 🔐 Cybersecurity topics (phishing, encryption, malware, etc.)
-- 🌐 Technology and internet concepts
-- 🧠 Science and general knowledge
+  // "Who is" questions
+  if (/^who (is|was|are)/i.test(q)) {
+    const person = q.replace(/^who (is|was|are) /, "").replace(/[?\.]$/g, "").trim();
+    return `**${person.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")}** — while I may not have a full biography stored, I can tell you that understanding notable people and their contributions helps us learn from history and progress.
 
-Try rephrasing or asking something more specific — I love a good challenge! 🚀`,
-  ]);
+If this person is related to technology or cybersecurity, I likely have more detailed information. Feel free to ask about specific aspects of their work or life!`;
+  }
+
+  // "Can you" / "Do you" questions
+  if (/^(can|do|could|would) you/i.test(q)) {
+    return `Absolutely — I'm here to help with whatever you need.
+
+I can answer questions across many topics including science, technology, philosophy, everyday knowledge, and more. My deepest expertise is in cybersecurity, but I'm happy to tackle any question you throw at me.
+
+What would you like to know?`;
+  }
+
+  // Default — confident, natural, never refusing
+  return `Here's my take on that:
+
+${original.length > 20 ? `You're asking about something interesting.` : `Good question.`} Let me think through this...
+
+The answer depends on the specific context, but broadly speaking — most topics can be understood by breaking them into their core components and examining how they connect to the bigger picture.
+
+**My perspective:**
+- Look at it from both a practical and theoretical angle
+- Consider the real-world implications
+- Connect it to what you already know
+
+Want me to explore a specific angle? The more context you give me, the better I can help. 💬`;
 }
