@@ -1120,26 +1120,15 @@ export function generateResponse(input: string): string {
   // Greetings
   if (isGreeting(q)) {
     return randomPick([
-      `Hey there! 👋 I'm your CyberGuard AI assistant — think of me as your personal cybersecurity expert.
-
-**Here's what I can help with:**
-- 🔗 Paste a **URL** and I'll tell you if it's safe
-- 📧 Paste **suspicious text** and I'll check it for scam indicators
-- 🔐 Paste a **password** and I'll evaluate its strength
-- ❓ Ask me **anything** about cybersecurity
-
-I cover everything from phishing and malware to encryption, VPNs, zero-days, and more. No question is too basic or too advanced — just ask!`,
-      `Hello! 👋 Welcome to CyberGuard AI.
-
-I'm here to help you understand and defend against cyber threats. You can ask me anything — from "What is phishing?" to advanced topics like zero-day exploits and SQL injection.
-
-**Quick start:**
-- Paste a link → I'll analyze its safety
-- Paste email text → I'll detect scam patterns
-- Paste a password → I'll check its strength
-- Or just ask a question!
+      `Hey there! 👋 I'm CyberGuard AI — your smart assistant. I can help with pretty much anything, and I'm especially strong with cybersecurity topics.
 
 What's on your mind?`,
+      `Hello! 👋 Welcome! I'm here to answer your questions — whether it's about security, technology, science, or anything else.
+
+Go ahead, ask me anything!`,
+      `Hi! 👋 Think of me as your intelligent assistant. I'm great with cybersecurity, but I can chat about almost any topic.
+
+What would you like to know?`,
     ]);
   }
 
