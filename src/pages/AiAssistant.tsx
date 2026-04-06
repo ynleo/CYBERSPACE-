@@ -168,56 +168,26 @@ const AiAssistant = () => {
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-primary" />
-                Ask Anything
+                About This AI
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-muted-foreground">
-              <div>
-                <p className="font-medium text-foreground mb-1">🔗 Paste a URL</p>
-                <p>I'll analyze it for HTTPS, suspicious keywords, and domain safety.</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">📧 Paste email text</p>
-                <p>I'll detect scam indicators, urgency language, and phishing patterns.</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">🔐 Paste a password</p>
-                <p>I'll evaluate its strength and give improvement tips.</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground mb-1">❓ Ask any question</p>
-                <p>Phishing, malware, ransomware, DDoS, zero-days, VPNs, 2FA, and more.</p>
-              </div>
+              <p>I'm a smart assistant that can answer questions on <span className="text-foreground font-medium">any topic</span> — from science and philosophy to everyday questions.</p>
+              <p>My specialty is <span className="text-foreground font-medium">cybersecurity</span>, where I provide detailed analysis with risk levels and actionable advice.</p>
+              <p className="text-xs opacity-70">Tip: You can also paste URLs, emails, or passwords for instant security analysis.</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-primary" />
-                Topics I Cover
+                <Info className="h-4 w-4 text-primary" />
+                How It Works
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ul className="space-y-2 text-sm">
-                {[
-                  "Phishing & social engineering",
-                  "Password security & 2FA",
-                  "Encryption (AES, RSA, Caesar)",
-                  "Malware & ransomware",
-                  "VPN & Wi-Fi security",
-                  "Brute force & DDoS attacks",
-                  "Zero-day vulnerabilities",
-                  "Data breaches & dark web",
-                  "Firewalls & network security",
-                  "URL & email analysis",
-                ].map((topic) => (
-                  <li key={topic} className="flex items-center gap-2 text-muted-foreground">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                    {topic}
-                  </li>
-                ))}
-              </ul>
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <p>Ask me anything naturally — just like you would with ChatGPT. I'll adapt my response style based on what you're asking about.</p>
+              <p>For security topics, I'll give you structured analysis with risk levels. For general questions, I'll answer directly and clearly.</p>
             </CardContent>
           </Card>
         </div>
