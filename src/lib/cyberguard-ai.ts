@@ -1077,6 +1077,651 @@ I'll be here all week. 😄 But seriously — got any security questions I can h
 
 We've had the internet for about 0.000004% of Earth's existence. Kind of puts things in perspective!`
   },
+  // ── History ──
+  {
+    patterns: [/what is history/i, /why .* study history/i, /importance of history/i],
+    response: `History is the study of past events, particularly human affairs. It's how we understand where we came from and avoid repeating mistakes.
+
+**Why it matters:**
+- Helps us understand present-day conflicts, cultures, and institutions
+- Reveals patterns in human behavior (rise and fall of civilizations, revolutions, technological shifts)
+- Teaches critical thinking — evaluating sources, detecting bias, weighing evidence
+
+**Major periods:**
+- 🏛️ **Ancient** (~3000 BCE–500 CE): Egypt, Greece, Rome, China
+- ⚔️ **Medieval** (~500–1500): Feudalism, Crusades, Islamic Golden Age
+- 🔭 **Early Modern** (~1500–1800): Renaissance, Enlightenment, colonialism
+- 🏭 **Modern** (~1800–present): Industrial Revolution, World Wars, Digital Age
+
+> "Those who cannot remember the past are condemned to repeat it." — George Santayana`
+  },
+  {
+    patterns: [/what (is|was) (the )?world war/i, /ww1|ww2|world war (1|2|one|two|i|ii)/i],
+    response: `The two World Wars were the deadliest conflicts in human history:
+
+**🔫 World War I (1914–1918):**
+- **Trigger:** Assassination of Archduke Franz Ferdinand
+- **Sides:** Allied Powers (UK, France, Russia, US) vs Central Powers (Germany, Austria-Hungary, Ottoman Empire)
+- **Deaths:** ~20 million
+- **Legacy:** Redrew the map of Europe, led to the League of Nations, and set the stage for WWII
+
+**💣 World War II (1939–1945):**
+- **Trigger:** Nazi Germany's invasion of Poland
+- **Sides:** Allies (UK, US, USSR, China) vs Axis (Germany, Japan, Italy)
+- **Deaths:** ~70–85 million (including the Holocaust — 6 million Jews murdered)
+- **Legacy:** United Nations, Cold War, nuclear age, decolonization
+
+These wars fundamentally reshaped global politics, technology, and human rights.`
+  },
+  {
+    patterns: [/what (is|was) (the )?cold war/i],
+    response: `The Cold War (1947–1991) was a geopolitical rivalry between the **United States** and the **Soviet Union** — two superpowers with opposing ideologies.
+
+**Key features:**
+- 🚀 **Arms race** — Both sides stockpiled nuclear weapons (enough to destroy the world many times over)
+- 🕵️ **Espionage** — CIA vs KGB, spy networks, covert operations
+- 🌍 **Proxy wars** — Korea, Vietnam, Afghanistan (they fought through other countries)
+- 🚀 **Space race** — Sputnik (1957), Moon landing (1969)
+- 🧱 **Berlin Wall** — Symbol of the East-West divide (1961–1989)
+
+**How it ended:** The Soviet Union dissolved in 1991 due to economic stagnation, political reforms (Gorbachev's glasnost/perestroika), and independence movements.
+
+It was "cold" because the US and USSR never directly fought each other — but the world lived under the constant shadow of nuclear annihilation.`
+  },
+  {
+    patterns: [/what (is|was) (the )?renaissance/i],
+    response: `The Renaissance (roughly 14th–17th century) was a cultural rebirth that transformed Europe.
+
+**Origin:** Started in Florence, Italy, fueled by wealthy patrons like the Medici family.
+
+**Key ideas:**
+- 🎨 **Humanism** — Focus on human potential and achievement rather than just religious doctrine
+- 🔬 **Scientific inquiry** — Observation and experimentation over tradition
+- 📚 **Classical revival** — Rediscovery of Greek and Roman texts
+
+**Major figures:**
+- 🖌️ **Leonardo da Vinci** — Artist, inventor, polymath (Mona Lisa, Vitruvian Man)
+- 🎨 **Michelangelo** — Sistine Chapel, David
+- 📖 **Niccolò Machiavelli** — Political philosophy (The Prince)
+- 🔭 **Galileo** — Father of modern observational astronomy
+- 🖨️ **Gutenberg** — Printing press (revolutionized knowledge sharing)
+
+The Renaissance laid the groundwork for the modern world — science, democracy, and individual rights all trace roots here.`
+  },
+
+  // ── Programming & Technology ──
+  {
+    patterns: [/what is programming/i, /what is coding/i, /how .* (learn|start) (to )?(code|program)/i],
+    response: `Programming is the art of giving computers precise instructions to solve problems. You write code in a **programming language**, and the computer executes it.
+
+**How to start:**
+1. **Pick a language:**
+   - 🐍 **Python** — Best for beginners (clean syntax, versatile)
+   - 🌐 **JavaScript** — Essential for web development
+   - ☕ **Java** — Popular in enterprise and Android
+   - 🦀 **Rust** — Systems programming, growing fast
+   
+2. **Learn the fundamentals:** Variables, loops, conditionals, functions, data structures
+3. **Build projects** — The #1 way to actually learn
+4. **Use free resources:** freeCodeCamp, The Odin Project, CS50 (Harvard)
+
+**Core concepts:**
+- **Variables** — Named containers for data
+- **Functions** — Reusable blocks of code
+- **Loops** — Repeat actions
+- **Conditionals** — Make decisions (if/else)
+- **Data structures** — Ways to organize data (arrays, objects, trees)
+
+> 💡 You don't need to be a math genius. Programming is more about logical thinking and problem-solving than equations.`
+  },
+  {
+    patterns: [/what is python/i, /tell .* about python/i],
+    response: `Python is one of the most popular and beginner-friendly programming languages in the world.
+
+**Why people love it:**
+- 📖 **Readable syntax** — Code reads almost like English
+- 🚀 **Versatile** — Web, AI/ML, data science, automation, scripting
+- 📦 **Huge ecosystem** — 400,000+ packages on PyPI
+- 🎓 **Great for learning** — Most universities teach it first
+
+**What it's used for:**
+- 🤖 **AI/Machine Learning** — TensorFlow, PyTorch, scikit-learn
+- 📊 **Data Science** — pandas, NumPy, matplotlib
+- 🌐 **Web Development** — Django, Flask, FastAPI
+- 🔧 **Automation** — Scripts, bots, file processing
+- 🔐 **Cybersecurity** — Penetration testing, network analysis
+
+**Example:**
+\`\`\`python
+# Hello World in Python
+print("Hello, World!")
+
+# A simple function
+def greet(name):
+    return f"Hello, {name}!"
+\`\`\`
+
+Created by Guido van Rossum in 1991. Named after Monty Python, not the snake! 🐍`
+  },
+  {
+    patterns: [/what is javascript/i, /tell .* about javascript/i, /what is js\b/i],
+    response: `JavaScript is the language of the web — it runs in every browser and powers interactive websites worldwide.
+
+**Key facts:**
+- 🌐 **The only language** that runs natively in browsers
+- 📱 Can build web apps, mobile apps (React Native), desktop apps (Electron), and servers (Node.js)
+- ⚡ **Event-driven** and **asynchronous** — great for handling user interactions
+- 🏗️ **Huge ecosystem** — npm has 2+ million packages
+
+**What it does:**
+- Makes websites interactive (buttons, forms, animations)
+- Powers frontend frameworks (React, Vue, Angular)
+- Runs servers (Node.js, Deno, Bun)
+- Builds mobile apps, games, and even AI applications
+
+**Example:**
+\`\`\`javascript
+// Hello World
+console.log("Hello, World!");
+
+// A function
+const greet = (name) => \`Hello, \${name}!\`;
+\`\`\`
+
+Created by Brendan Eich in just **10 days** in 1995. Despite the name, it has almost nothing to do with Java!`
+  },
+  {
+    patterns: [/what is (an )?algorithm/i, /explain algorithm/i],
+    response: `An algorithm is a step-by-step set of instructions for solving a problem or completing a task.
+
+**Real-world analogy:** A recipe is an algorithm — it's a sequence of steps that transforms ingredients into a dish.
+
+**In computer science:**
+- **Sorting algorithms** — Organize data (bubble sort, quicksort, merge sort)
+- **Search algorithms** — Find items (binary search, depth-first, breadth-first)
+- **Graph algorithms** — Navigate networks (Dijkstra's, A*)
+- **Encryption algorithms** — Secure data (AES, RSA)
+
+**What makes a good algorithm:**
+- ⚡ **Efficient** — Uses minimal time and memory
+- ✅ **Correct** — Always produces the right answer
+- 📏 **Scalable** — Works well as input size grows
+
+**Big O notation** measures efficiency: O(1) is instant, O(n) is linear, O(n²) gets slow fast, O(log n) is very efficient.
+
+> 💡 Every app you use — Google Search, Instagram, GPS navigation — runs on algorithms. They're the invisible engines of the digital world.`
+  },
+  {
+    patterns: [/what is (a )?database/i, /explain database/i, /what is sql\b/i],
+    response: `A database is an organized collection of data that can be easily accessed, managed, and updated.
+
+**Types:**
+- 🗃️ **Relational (SQL)** — Tables with rows and columns (PostgreSQL, MySQL, SQLite)
+- 📄 **Document (NoSQL)** — Flexible JSON-like documents (MongoDB, Firestore)
+- 🔑 **Key-Value** — Simple pairs, ultra-fast (Redis, DynamoDB)
+- 📊 **Graph** — Relationships between data (Neo4j)
+
+**SQL basics:**
+\`\`\`sql
+-- Get all users
+SELECT * FROM users;
+
+-- Find active users
+SELECT name, email FROM users WHERE active = true;
+
+-- Count orders per customer
+SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id;
+\`\`\`
+
+**Why databases matter:**
+Every app needs to store data — user accounts, posts, transactions, settings. The database is the backbone of virtually every software system.
+
+> 💡 Cybersecurity note: Databases are prime targets. SQL injection, misconfigured access, and unencrypted data are among the top attack vectors.`
+  },
+
+  // ── Geography ──
+  {
+    patterns: [/what is geography/i, /why .* (study|learn) geography/i],
+    response: `Geography is the study of Earth's landscapes, environments, places, and the relationships between people and their environments.
+
+**Two main branches:**
+- 🏔️ **Physical geography** — Natural features: mountains, rivers, climate, ecosystems
+- 🏙️ **Human geography** — How humans interact with Earth: cities, cultures, economies, migration
+
+**Fascinating facts:**
+- 🌍 Earth has **195 countries** and ~7,000 languages
+- 🏔️ **Mount Everest** (8,849m) is the tallest peak above sea level
+- 🌊 **Mariana Trench** (10,994m) is the deepest point in the ocean
+- 🏜️ **Sahara Desert** is roughly the size of the entire United States
+- 🌧️ **Mawsynram, India** receives ~11,871mm of rain per year (wettest place on Earth)
+
+**The 7 continents:** Asia, Africa, North America, South America, Antarctica, Europe, Australia/Oceania
+
+**The 5 oceans:** Pacific, Atlantic, Indian, Southern, Arctic
+
+Geography helps us understand climate change, resource distribution, urbanization, and geopolitics.`
+  },
+  {
+    patterns: [/what is (the )?(biggest|largest|smallest) country/i, /how many countries/i],
+    response: `Here's a quick world geography rundown:
+
+**📊 By the numbers:**
+- **Total countries:** 195 (193 UN members + 2 observers)
+- **Total population:** ~8.1 billion
+
+**🏆 Largest countries (by area):**
+1. 🇷🇺 Russia — 17.1 million km²
+2. 🇨🇦 Canada — 10.0 million km²
+3. 🇺🇸 United States — 9.8 million km²
+4. 🇨🇳 China — 9.6 million km²
+5. 🇧🇷 Brazil — 8.5 million km²
+
+**👥 Most populous:**
+1. 🇮🇳 India — ~1.44 billion
+2. 🇨🇳 China — ~1.43 billion
+3. 🇺🇸 United States — ~340 million
+
+**🤏 Smallest country:** Vatican City (0.44 km², ~800 people)
+
+**🏝️ Fun facts:**
+- Canada has more lakes than all other countries combined
+- Russia spans 11 time zones
+- Indonesia has over 17,000 islands`
+  },
+  {
+    patterns: [/what is climate change/i, /global warming/i, /why .* earth warming/i],
+    response: `Climate change refers to long-term shifts in global temperatures and weather patterns, primarily driven by human activities since the Industrial Revolution.
+
+**🌡️ The science:**
+- Burning fossil fuels releases CO₂ and other greenhouse gases
+- These gases trap heat in the atmosphere (the greenhouse effect)
+- Global temperature has risen ~1.1°C since pre-industrial times
+- The last decade was the hottest on record
+
+**📊 The impacts:**
+- 🧊 Melting ice caps and rising sea levels (+20cm since 1900)
+- 🌪️ More extreme weather events (hurricanes, droughts, floods)
+- 🐾 Biodiversity loss (species can't adapt fast enough)
+- 🌾 Threats to food and water security
+
+**🛠️ What's being done:**
+- Paris Agreement (limit warming to 1.5°C)
+- Renewable energy transition (solar, wind, nuclear)
+- Carbon capture technology
+- Electric vehicles and sustainable agriculture
+
+**What you can do:**
+- Reduce energy consumption
+- Support sustainable products and companies
+- Stay informed and vote for climate-conscious policies
+
+The scientific consensus is overwhelming — 97%+ of climate scientists agree on human-caused climate change.`
+  },
+
+  // ── Health & Human Body ──
+  {
+    patterns: [/what is health/i, /how .* (stay|be|get) healthy/i, /tips for health/i],
+    response: `Health is a state of complete physical, mental, and social well-being — not merely the absence of disease (WHO definition).
+
+**🏃 The pillars of good health:**
+
+**1. Nutrition 🥗**
+- Eat whole foods: fruits, vegetables, lean proteins, whole grains
+- Limit processed foods, sugar, and excessive salt
+- Stay hydrated (~2-3 liters of water daily)
+
+**2. Exercise 💪**
+- 150 minutes of moderate activity per week (WHO recommendation)
+- Mix cardio, strength training, and flexibility
+- Even walking 30 minutes daily has huge benefits
+
+**3. Sleep 😴**
+- Adults need 7-9 hours per night
+- Consistent sleep schedule matters more than total hours
+- Poor sleep increases risk of heart disease, obesity, and depression
+
+**4. Mental Health 🧠**
+- Manage stress (meditation, exercise, social connection)
+- Don't hesitate to seek professional help
+- Social connections are as important as diet and exercise
+
+**5. Prevention 🩺**
+- Regular check-ups and screenings
+- Stay up to date on vaccinations
+- Avoid smoking and excessive alcohol
+
+> 💡 Small, consistent habits beat dramatic changes. Start with one thing and build from there.`
+  },
+  {
+    patterns: [/what is (a )?(vitamin|vitamins)/i, /what vitamins .* need/i],
+    response: `Vitamins are essential organic compounds your body needs in small amounts to function properly.
+
+**Key vitamins and what they do:**
+
+| Vitamin | Function | Sources |
+|---------|----------|---------|
+| **A** | Vision, immune system | Carrots, sweet potatoes, spinach |
+| **B complex** | Energy, brain function | Meat, eggs, whole grains |
+| **C** | Immunity, skin repair | Citrus, peppers, strawberries |
+| **D** | Bones, mood, immunity | Sunlight, fish, fortified foods |
+| **E** | Antioxidant, skin health | Nuts, seeds, vegetable oils |
+| **K** | Blood clotting, bones | Leafy greens, broccoli |
+
+**Important to know:**
+- Most people can get all vitamins from a balanced diet
+- Vitamin D deficiency is extremely common (especially in northern climates)
+- Fat-soluble vitamins (A, D, E, K) are stored in the body — don't overdose
+- Water-soluble vitamins (B, C) need regular replenishment
+
+> ⚠️ Always consult a healthcare professional before taking supplements. More isn't always better.`
+  },
+  {
+    patterns: [/what is (the )?(brain|human brain)/i, /how .* brain work/i],
+    response: `The human brain is the most complex object we know of in the universe.
+
+**🧠 Quick specs:**
+- **Weight:** ~1.4 kg (about 2% of body weight)
+- **Neurons:** ~86 billion (each connected to thousands of others)
+- **Connections:** ~100 trillion synapses
+- **Power:** Uses ~20% of your body's energy (only 20 watts — less than a light bulb!)
+- **Speed:** Neural signals travel up to 120 m/s
+
+**Major regions:**
+- 🎯 **Frontal lobe** — Decision making, personality, planning
+- 👁️ **Occipital lobe** — Vision processing
+- 👂 **Temporal lobe** — Hearing, memory, language
+- 🤚 **Parietal lobe** — Sensory processing, spatial awareness
+- 🎯 **Cerebellum** — Balance and coordination
+- 💓 **Brain stem** — Breathing, heart rate, basic survival
+
+**Mind-blowing facts:**
+- Your brain generates enough electricity to power a small LED
+- It can't feel pain (no pain receptors) — yet it processes all pain signals
+- It's about 73% water — dehydration affects cognition
+- Neuroplasticity means it rewires itself throughout your entire life`
+  },
+  {
+    patterns: [/what is (a )?muscle/i, /how .* muscles work/i, /types of muscles/i],
+    response: `Muscles are tissues that contract to produce movement, maintain posture, and generate heat.
+
+**Three types:**
+- 💪 **Skeletal muscles** (~640 in the body) — Voluntary movement, attached to bones
+- ❤️ **Cardiac muscle** — Heart only, involuntary, never tires
+- 🫁 **Smooth muscles** — Internal organs (intestines, blood vessels), involuntary
+
+**How they work:**
+Muscles contract when your brain sends electrical signals through motor neurons. Actin and myosin proteins slide past each other, shortening the muscle fiber.
+
+**Fun facts:**
+- The strongest muscle (by weight): **masseter** (jaw)
+- The largest muscle: **gluteus maximus** (buttocks)
+- The smallest muscle: **stapedius** (in your ear, 1mm long)
+- Muscles make up ~40% of your total body weight
+- It takes 17 muscles to smile and 43 to frown
+
+**Building muscle:** Progressive overload (gradually increasing resistance) + adequate protein + rest = muscle growth.`
+  },
+
+  // ── Animals & Nature ──
+  {
+    patterns: [/what is (an )?animal/i, /define animal/i, /what are animals/i],
+    response: `An animal is a multicellular living organism that belongs to the biological kingdom **Animalia**.
+
+**What makes something an animal:**
+- 🧬 **Multicellular** — Made of many cells (unlike bacteria)
+- 🍖 **Heterotrophic** — Gets energy by consuming other organisms
+- 🏃 **Motile** — Can move (at least at some life stage)
+- 🧠 **Responsive** — Reacts to stimuli from the environment
+- 🔄 **Reproduces** — Sexually or asexually
+
+**The numbers:**
+- ~8.7 million estimated species on Earth
+- ~1.5 million cataloged so far
+- 🐜 **Insects** make up ~80% of all known animal species
+- 🐋 **Blue whale** — Largest animal ever (up to 30m, 180 tons)
+- 🐝 **Bees** — Pollinate 75% of the world's food crops
+
+**Major groups:**
+- 🐟 **Fish** — 33,000+ species
+- 🐦 **Birds** — 10,000+ species
+- 🦎 **Reptiles** — 11,000+ species
+- 🐸 **Amphibians** — 8,000+ species
+- 🐕 **Mammals** — 6,400+ species (including us!)
+
+Animals are essential to ecosystems — they pollinate plants, control populations, decompose organic matter, and maintain biodiversity.`
+  },
+  {
+    patterns: [/what is (a )?dinosaur/i, /tell .* about dinosaurs/i, /when .* dinosaurs (live|exist|die)/i],
+    response: `Dinosaurs were a diverse group of reptiles that dominated Earth for over **165 million years**.
+
+**📅 Timeline:**
+- **Appeared:** ~230 million years ago (Triassic period)
+- **Peak:** Jurassic and Cretaceous periods
+- **Extinction:** ~66 million years ago (asteroid impact at Chicxulub, Mexico)
+
+**🦕 Fascinating facts:**
+- Ranged from chicken-sized to 40m long (Argentinosaurus)
+- **T. Rex** had a bite force of ~12,800 pounds — strongest of any land animal ever
+- Many had feathers (especially theropods — the group birds evolved from)
+- **Birds are living dinosaurs** — they're the only surviving lineage
+
+**The extinction:**
+A 10km asteroid hit Earth, causing:
+- Massive tsunamis
+- Global wildfires
+- "Nuclear winter" (dust blocked sunlight for months)
+- ~75% of all species went extinct
+
+**What survived:** Small mammals, birds, reptiles, amphibians, fish, and insects — which then diversified into the world we know today.`
+  },
+
+  // ── Space & Astronomy ──
+  {
+    patterns: [/what is (a )?(planet|planets)/i, /how many planets/i, /what are the planets/i],
+    response: `A planet is a celestial body that orbits a star, has enough mass for gravity to make it roughly spherical, and has cleared its orbital neighborhood.
+
+**Our Solar System's 8 planets:**
+
+| Planet | Type | Fun Fact |
+|--------|------|----------|
+| ☿ **Mercury** | Rocky | Smallest planet, extreme temperature swings |
+| ♀ **Venus** | Rocky | Hottest planet (462°C), rotates backward |
+| 🌍 **Earth** | Rocky | Only known planet with life |
+| ♂ **Mars** | Rocky | Has the tallest volcano (Olympus Mons, 21.9km) |
+| ♃ **Jupiter** | Gas giant | Largest planet, Great Red Spot is a 350+ year old storm |
+| ♄ **Saturn** | Gas giant | Famous rings made of ice and rock |
+| ♅ **Uranus** | Ice giant | Rotates on its side |
+| ♆ **Neptune** | Ice giant | Fastest winds in solar system (2,100 km/h) |
+
+**Beyond our system:** We've discovered 5,500+ exoplanets orbiting other stars. Some are in the "habitable zone" where liquid water could exist.
+
+> 💡 Pluto was reclassified as a "dwarf planet" in 2006 by the International Astronomical Union.`
+  },
+  {
+    patterns: [/what is (a )?(galaxy|galaxies)/i, /what is (the )?milky way/i],
+    response: `A galaxy is a massive system of stars, gas, dust, and dark matter held together by gravity.
+
+**🌌 The Milky Way (our galaxy):**
+- **Type:** Barred spiral galaxy
+- **Stars:** 100–400 billion
+- **Diameter:** ~100,000 light-years
+- **Age:** ~13.6 billion years
+- **Our location:** About 27,000 light-years from the center, in the Orion Arm
+
+**Types of galaxies:**
+- 🌀 **Spiral** — Arms radiating from center (like ours)
+- 🥚 **Elliptical** — Smooth, oval-shaped, mostly old stars
+- 🔀 **Irregular** — No defined shape
+
+**Mind-blowing scale:**
+- There are an estimated **2 trillion galaxies** in the observable universe
+- The nearest major galaxy is **Andromeda** (2.5 million light-years away)
+- Andromeda is heading toward us at ~110 km/s — they'll merge in ~4.5 billion years
+
+> Every star you see at night is in our own Milky Way galaxy.`
+  },
+
+  // ── Philosophy & Concepts ──
+  {
+    patterns: [/what is philosophy/i, /why .* study philosophy/i],
+    response: `Philosophy is the study of fundamental questions about existence, knowledge, values, reason, mind, and language.
+
+**The big branches:**
+- 🤔 **Metaphysics** — What is real? What exists?
+- 🧠 **Epistemology** — What is knowledge? How do we know things?
+- ⚖️ **Ethics** — What is right and wrong? How should we live?
+- 🏛️ **Political philosophy** — What makes a just society?
+- 🎨 **Aesthetics** — What is beauty? What is art?
+- 🔤 **Logic** — What makes an argument valid?
+
+**Key thinkers:**
+- **Socrates** — "The unexamined life is not worth living"
+- **Plato** — Theory of Forms, The Republic
+- **Aristotle** — Logic, ethics, natural philosophy
+- **Descartes** — "I think, therefore I am"
+- **Kant** — Moral duty, categorical imperative
+- **Nietzsche** — "God is dead," will to power
+
+**Why it matters today:**
+AI ethics, privacy rights, justice systems, climate policy — all require philosophical thinking. Philosophy teaches you *how* to think, not just *what* to think.`
+  },
+  {
+    patterns: [/what is (the meaning of |)time/i, /does time exist/i, /how does time work/i],
+    response: `Time is one of the most fundamental yet mysterious aspects of reality.
+
+**🔬 Physics perspective:**
+- In Newtonian physics, time is absolute — it flows the same for everyone
+- Einstein's relativity changed everything: **time is relative**
+  - Moving clocks run slower (time dilation)
+  - Gravity warps time (clocks tick slower near massive objects)
+  - GPS satellites must account for this or navigation would drift by ~10km/day!
+
+**🧠 Psychological perspective:**
+- Time feels faster as you age (because each year is a smaller fraction of your life)
+- "Flow states" make time seem to disappear
+- Stressful or novel experiences make time feel slower
+
+**🏛️ Philosophical questions:**
+- Does time flow, or is it static (block universe theory)?
+- Is the present moment special, or are past and future equally real?
+- Could time have a beginning? An end?
+
+**⏱️ How we measure it:**
+- 1 second = 9,192,631,770 oscillations of a cesium-133 atom
+- The most accurate clocks lose ~1 second every 15 billion years
+
+> "The only reason for time is so that everything doesn't happen at once." — Albert Einstein`
+  },
+  {
+    patterns: [/what is (a )?religion/i, /how many religions/i, /major religions/i],
+    response: `Religion is a system of beliefs, practices, and values centered around questions of meaning, morality, and the sacred.
+
+**Major world religions (by followers):**
+- ✝️ **Christianity** — ~2.4 billion (Jesus Christ, Bible)
+- ☪️ **Islam** — ~1.9 billion (Prophet Muhammad, Quran)
+- 🕉️ **Hinduism** — ~1.2 billion (oldest major religion, Vedas)
+- ☸️ **Buddhism** — ~500 million (Siddhartha Gautama, Four Noble Truths)
+- ✡️ **Judaism** — ~15 million (Torah, oldest Abrahamic religion)
+- 🙏 **Sikhism** — ~30 million (Guru Nanak, equality and service)
+
+**What religions typically include:**
+- Beliefs about the nature of reality and the divine
+- Moral codes and ethical guidelines
+- Rituals, practices, and community
+- Texts and traditions passed through generations
+
+**Interesting facts:**
+- ~84% of the world's population identifies with a religion
+- ~16% are religiously unaffiliated
+- Many religions share common ethical principles (compassion, honesty, charity)
+
+This is a deeply personal topic — I present information neutrally, with respect for all beliefs and non-beliefs.`
+  },
+
+  // ── Music & Art ──
+  {
+    patterns: [/what is music/i, /why .* (listen|like|love) music/i],
+    response: `Music is organized sound — patterns of rhythm, melody, and harmony that humans create and respond to emotionally.
+
+**🧠 Why music affects us:**
+- Activates multiple brain regions simultaneously (more than almost any other activity)
+- Triggers dopamine release (the "reward" chemical)
+- Can reduce cortisol (stress hormone) by up to 25%
+- Helps with memory — songs are easier to remember than spoken words
+
+**🎵 Major genres:**
+- 🎸 **Rock** — Blues-influenced, guitar-driven (1950s–present)
+- 🎤 **Hip-Hop** — Rhythmic vocals, sampling, poetry (1970s–present)
+- 🎹 **Classical** — Orchestral, structured composition (1600s–present)
+- 🎷 **Jazz** — Improvisation, complex harmonies (early 1900s)
+- 🎧 **Electronic** — Synthesized sounds, beats (1970s–present)
+- 🎻 **Folk/World** — Traditional, culturally rooted
+
+**Fun facts:**
+- The oldest known musical instrument is a ~40,000-year-old bone flute
+- Music is universal — every known human culture makes music
+- Plants grow faster when exposed to music (some studies suggest)
+
+> Music is sometimes called "the universal language" because it communicates emotion across all cultural and linguistic barriers.`
+  },
+
+  // ── Food & Cooking ──
+  {
+    patterns: [/what is (a )?(protein|carb|carbohydrate|fat)/i, /macronutrient/i, /what are macros/i],
+    response: `Macronutrients are the three main types of nutrients your body needs in large amounts for energy and function.
+
+**The big three:**
+
+**🥩 Protein (4 cal/gram)**
+- Builds and repairs muscles, organs, skin, hair
+- Sources: meat, fish, eggs, beans, tofu, dairy
+- Recommended: 0.8–2g per kg of body weight daily
+
+**🍞 Carbohydrates (4 cal/gram)**
+- Your body's primary energy source
+- Complex carbs (whole grains, vegetables) > simple carbs (sugar, white bread)
+- Fiber is a carb that aids digestion
+
+**🥑 Fat (9 cal/gram)**
+- Essential for brain function, hormone production, vitamin absorption
+- Healthy fats: olive oil, nuts, avocado, fatty fish
+- Limit: trans fats and excessive saturated fats
+
+**The balance:**
+There's no single perfect ratio — it depends on your goals, activity level, and health. A common starting point is roughly 30% protein, 40% carbs, 30% fat.
+
+> 💡 No single macronutrient is "bad." Your body needs all three to function optimally.`
+  },
+
+  // ── Language & Communication ──
+  {
+    patterns: [/how many languages/i, /most spoken language/i, /what is (the most |)(common|popular|spoken) language/i],
+    response: `There are approximately **7,000 languages** spoken worldwide today.
+
+**Most spoken languages (by total speakers):**
+
+| Rank | Language | Speakers |
+|------|----------|----------|
+| 1 | 🇬🇧 English | ~1.5 billion |
+| 2 | 🇨🇳 Mandarin Chinese | ~1.1 billion |
+| 3 | 🇮🇳 Hindi | ~600 million |
+| 4 | 🇪🇸 Spanish | ~550 million |
+| 5 | 🇫🇷 French | ~310 million |
+| 6 | 🇸🇦 Arabic | ~310 million |
+
+**Fascinating facts:**
+- ~40% of languages are endangered (fewer than 1,000 speakers)
+- Papua New Guinea has the most languages: ~840!
+- A language dies approximately every 2 weeks
+- The hardest languages for English speakers: Mandarin, Arabic, Japanese, Korean
+- The easiest: Spanish, Dutch, Norwegian, Swedish
+
+**How many is enough?**
+- ~50% of the world is bilingual or multilingual
+- Learning a second language improves cognitive function and delays dementia
+
+> Language isn't just communication — it shapes how we think, perceive time, and understand the world.`
+  },
 ];
 
 /* ── General Knowledge Matcher ── */
