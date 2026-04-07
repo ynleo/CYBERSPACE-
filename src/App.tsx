@@ -10,6 +10,7 @@ import PhishingDetector from "./pages/PhishingDetector";
 import EncryptionTool from "./pages/EncryptionTool";
 import SecurityCheck from "./pages/SecurityCheck";
 import AiAssistant from "./pages/AiAssistant";
+import ThreatAnalyzer from "./pages/ThreatAnalyzer";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
