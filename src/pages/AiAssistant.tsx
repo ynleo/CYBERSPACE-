@@ -2,8 +2,8 @@
  * AI Cybersecurity Assistant — Advanced chat interface
  * Uses comprehensive rule-based engine for intelligent responses.
  */
-import { useState, useRef, useEffect } from "react";
-import { Bot, Send, User, ShieldAlert, Info, Sparkles } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Bot, Send, User, ShieldAlert, Info, Sparkles, Trash2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,13 +16,13 @@ interface Message {
   content: string;
 }
 
+const INITIAL_MESSAGE: Message = {
+  role: "assistant",
+  content: `🔐 **CyberGuard AI Assistant Online**\n\nAll systems operational. I'm your intelligent analyst — ask me anything about security, science, history, programming, or any topic.\n\n**Try asking:**\n- "What is phishing?"\n- "How do hackers crack passwords?"\n- "What is a zero-day vulnerability?"\n- Or paste a suspicious link for safety analysis!`,
+};
+
 const AiAssistant = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content: `🔐 **CyberGuard AI Assistant Online**\n\nAll systems operational. I'm your intelligent cybersecurity analyst — ask me anything about security, or paste a **URL**, **email text**, or **password** for instant analysis.\n\n**Try asking:**\n- "What is phishing?"\n- "How do hackers crack passwords?"\n- "What is a zero-day vulnerability?"\n- Or paste a suspicious link for safety analysis!`,
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -46,6 +46,24 @@ const AiAssistant = () => {
       setIsTyping(false);
     }, 800 + Math.random() * 700);
   };
+
+  const handleClearChat = useCallback(() => {
+    setMessages([INITIAL_MESSAGE]);
+    setInput("");
+  }, []);
+
+  const handleExportChat = useCallback(() => {
+    const text = messages
+      .map((m) => `[${m.role === "user" ? "You" : "CyberGuard AI"}]\n${m.content}`)
+      .join("\n\n---\n\n");
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyberguard-chat-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [messages]);
 
   const quickQuestions = [
     "What is phishing?",
@@ -71,7 +89,7 @@ const AiAssistant = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chat panel */}
         <Card className="lg:col-span-2 flex flex-col" style={{ height: "calc(100vh - 260px)", minHeight: 400 }}>
-          <CardHeader className="pb-3 border-b border-border">
+          <CardHeader className="pb-3 border-b border-border flex flex-row items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2 font-mono">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-pulse-glow absolute inline-flex h-full w-full rounded-full bg-cyber-green opacity-75" />
@@ -79,6 +97,14 @@ const AiAssistant = () => {
               </span>
               Secure Channel — Active
             </CardTitle>
+            <div className="flex gap-1">
+              <Button variant="ghost" size="icon" onClick={handleExportChat} title="Export chat">
+                <Download className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleClearChat} title="Clear chat">
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </CardHeader>
 
           <CardContent className="flex-1 flex flex-col p-0 min-h-0">
@@ -152,7 +178,7 @@ const AiAssistant = () => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                placeholder="Ask anything about cybersecurity…"
+                placeholder="Ask me anything…"
                 className="flex-1"
               />
               <Button onClick={() => handleSend()} disabled={!input.trim() || isTyping} size="icon">
